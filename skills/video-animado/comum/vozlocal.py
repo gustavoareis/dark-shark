@@ -71,7 +71,7 @@ def falar(texto, destino, voz=None, estilo=None, velocidade=None, modelo=None, i
         txt = Path(tmp) / 'fala.txt'
         txt.write_text(limpar_fala(texto), encoding='utf-8')
         saida = destino if destino.suffix.lower() == '.wav' else Path(tmp) / 'fala.wav'
-        cmd = [shutil.which('node') or 'node', str(voz_mjs()), 'gerar', str(txt), str(saida), '--idioma', idioma]
+        cmd = [shutil.which('node') or 'node', str(voz_mjs()), 'gerar', str(txt), str(saida), '--idioma', idioma, '--pausa', '0']  # uma fala por linha; os modos já cuidam das pausas
         if voz: cmd += ['--voz', voz]
         if estilo: cmd += ['--estilo', estilo]
         if modelo: cmd += ['--modelo', modelo]

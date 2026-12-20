@@ -19,7 +19,8 @@ Ache a pasta desta skill (a que contém este `SKILL.md`). Precisa de Node 18+, f
 
 - `node <skill>/tools/voz.mjs saude`: confere se o Voice Studio está respondendo.
 - `node <skill>/tools/voz.mjs vozes`: lista as vozes e os perfis (clonados/criados) com os ids.
-- `node <skill>/tools/voz.mjs gerar <texto.txt> <saida.wav> --voz <id> [--idioma pt] [--estilo "<instrução>"] [--modelo <engine>] [--velocidade 1]`: gera a narração. Texto longo é dividido no fim de frases (a API aceita até 4.096 caracteres por pedido) e as partes são juntadas em ordem. Compara a duração com a estimativa (~2,8 palavras/s) e avisa se passou de 20 %.
+- `node <skill>/tools/voz.mjs gerar <texto.txt> <saida.wav> --voz <id> [--idioma pt] [--estilo "<instrução>"] [--modelo <engine>] [--velocidade 1]`: gera a narração. Texto longo é dividido no fim de frases (a API aceita até 4.096 caracteres por pedido) e as partes são juntadas em ordem. Depois, o Whisper local (skill `video-animado`) acha o fim de cada frase e abre o silêncio até a pausa: `--pausa` (padrão 0,35 s) depois do ponto, +0,1 s no fim da linha, o dobro entre parágrafos; só entra silêncio, a voz não muda. Sem isso o Voice Studio emenda uma frase na outra (reclamação do usuário em 20/12/2026). `--pausa 0` desliga. O canal pode fixar a pausa com `- Pausa entre frases: 0.35` no `canal.md` (o `lote.mjs narrar` passa adiante).
+- `node <skill>/tools/voz.mjs pausas <voz.wav> <texto.txt> [<saida.wav>] [--pausa 0.35]`: abre as pausas numa voz que já existe, sem gerar de novo. Compara a duração com a estimativa (~2,8 palavras/s) e avisa se passou de 20 %.
 
 A skill `video-animado` usa este `voz.mjs` para todas as falas dos seus 4 modos (uma chamada por fala) e tira o tempo de cada palavra pelo Whisper local.
 
@@ -30,7 +31,7 @@ Endereço diferente (porta mudada no app, `OMNIVOICE_PORT`): defina `VOICESTUDIO
 Salve o texto falado em `narracao.txt` (na pasta do projeto, ou em `work/narracao.txt` nas skills de vídeo):
 - Só o que vai ser falado: sem títulos, rubricas, `#`, `*asteriscos*`, emojis ou marcações.
 - Números, datas, siglas e símbolos por extenso ("dois mil e vinte e seis", não "2026"; "por cento", não "%").
-- Sem tags como `<laugh>` ou `[pausa]`: o Voice Studio pode lê-las em voz alta. A pontuação cria as pausas (vírgula = curta, ponto = média, parágrafo = longa).
+- Sem tags como `<laugh>` ou `[pausa]`: o Voice Studio pode lê-las em voz alta. A pontuação cria as pausas (vírgula = curta, ponto = média, parágrafo = longa); a pausa do ponto e da quebra de linha é garantida pelo `voz.mjs`, então uma frase por linha na narração.
 - Não mude palavras de um roteiro já aprovado: as skills de vídeo alinham o roteiro à voz.
 - **Grafia falada** (regra que veio de narrações reprovadas): palavra estrangeira escrita como se lê ("Clód" para Claude, "Chat gepetê", "Gúgol"); sigla nunca letra por letra separada ("Chat Gê Pê Tê" sai picado, com pausas). A grafia real fica só na tela: as skills de vídeo têm um campo para isso (`fonetica`, `fala`, `falado`, `legenda`).
 - **Escreva como conversa:** frases inteiras ligadas. Frase picada de 2 ou 3 palavras com ponto ("Uma foto. E pronto.") e "?!" viram locutor robótico com pausas.

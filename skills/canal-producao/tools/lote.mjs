@@ -187,10 +187,10 @@ function vozes() {
 }
 
 // ---------- narração automática (voz.mjs da skill voz → API local do Voice Studio) ----------
-function configVoz() { // --voz/--estilo > serie.json (voz, estiloVoz) > canal.md ("- Voz (Voice Studio): <id>", "- Estilo da voz: ...")
+function configVoz() { // --voz/--estilo > serie.json (voz, estiloVoz) > canal.md ("- Voz (Voice Studio): <id>", "- Estilo da voz: ...", "- Pausa entre frases: 0.35")
   const canal = canalDe(LOTE), cm = canal && path.join(canal, 'canal.md'), txt = cm && fs.existsSync(cm) ? fs.readFileSync(cm, 'utf8') : '';
   const linha = (re) => re.exec(txt)?.[1]?.trim().replace(/^`|`$/g, '') || null;
-  return { voz: opts.voz || serie.voz || linha(/^-[ \t]*Voz[^:\n]*:[ \t]*(.+)$/im), estilo: opts.estilo || serie.estiloVoz || linha(/^-[ \t]*Estilo da voz:[ \t]*(.+)$/im), modelo: opts.modelo || serie.modeloVoz || linha(/^-[ \t]*Engine da voz:[ \t]*(.+)$/im) };
+  return { voz: opts.voz || serie.voz || linha(/^-[ \t]*Voz[^:\n]*:[ \t]*(.+)$/im), estilo: opts.estilo || serie.estiloVoz || linha(/^-[ \t]*Estilo da voz:[ \t]*(.+)$/im), modelo: opts.modelo || serie.modeloVoz || linha(/^-[ \t]*Engine da voz:[ \t]*(.+)$/im), pausa: opts.pausa ?? serie.pausaVoz ?? linha(/^-[ \t]*Pausa entre frases:[ \t]*([\d.,]+)/im)?.replace(',', '.') };
 }
 
 // endereço do Voice Studio: VOICESTUDIO_URL, senão o "voiceStudio" do <pastaDosCanais>/.painel/config.json (o mesmo que o app usa);
@@ -217,7 +217,7 @@ function narrar() {
     if (!fs.existsSync(txt)) { if (ids) console.log(`${v.id}: sem work/narracao.txt`); continue; }
     if (voz(v) && !ids) continue; // já tem voz; para refazer, passe --ids
     const destino = path.join(pasta, `${v.id}.wav`);
-    const a = [script, 'gerar', txt, destino, '--voz', cfg.voz, ...(v.estiloVoz || cfg.estilo ? ['--estilo', v.estiloVoz || cfg.estilo] : []), ...(cfg.modelo ? ['--modelo', cfg.modelo] : [])];
+    const a = [script, 'gerar', txt, destino, '--voz', cfg.voz, ...(v.estiloVoz || cfg.estilo ? ['--estilo', v.estiloVoz || cfg.estilo] : []), ...(cfg.modelo ? ['--modelo', cfg.modelo] : []), ...(cfg.pausa != null ? ['--pausa', String(cfg.pausa)] : [])];
     log(`${v.id}: gerando voz no Voice Studio (${cfg.voz})`);
     const r = spawnSync(process.execPath, a, { stdio: 'inherit' });
     if (r.status === 4) { log('Voice Studio fechado: abra o app e rode de novo'); process.exit(4); }

@@ -309,13 +309,14 @@ const tarefaNode = (o) => novaTarefa({ ...o, exe: process.execPath });
 
 // ---------- Claude Code em modo não interativo ----------
 const FERRAMENTAS_CLAUDE = ['Read', 'Write', 'Edit', 'Glob', 'Grep', 'Skill', 'TodoWrite',
-  ...['node', 'npm', 'npx', 'py', 'python', 'python3', 'ffmpeg', 'ffprobe', 'git', 'sh', 'bash', 'ls', 'mkdir', 'cp', 'mv', 'cat', 'find'].map((c) => `Bash(${c}:*)`)];
+  ...['node', 'npm', 'npx', 'py', 'python', 'python3', 'ffmpeg', 'ffprobe', 'git', 'sh', 'bash', 'ls', 'mkdir', 'cp', 'mv', 'cat', 'find', 'cd', 'grep', 'head', 'tail', 'wc', 'echo', 'du', 'sed -n'].map((c) => `Bash(${c}:*)`)];
 const REGRAS_SEM_DONO = `
 
 Regras desta execução: você foi chamado pelo app Dark Shark (claude -p), sem ninguém acompanhando.
 - Não use AskUserQuestion. Quando precisar de uma decisão do usuário, siga a opção mais segura, anote a pergunta (e o que escolheu) em pendencias.md na pasta do lote (ou na pasta do canal, se não houver lote) e continue.
 - Se o Voice Studio estiver fechado (o narrar sai com código 4), anote em pendencias.md "abra o Voice Studio e clique em Produzir de novo" e pare.
 - Nunca envie nada para o YouTube ou qualquer rede, e não marque vídeo como postado: o envio é feito pelo usuário no app.
+- Cada chamada de Bash é um comando só, com caminho completo: sem ";", "&&", "|", laços "for" ou variáveis ("P=..."), que o app bloqueia. Não use PowerShell. Para ler, listar e procurar arquivos prefira Read, Glob e Grep.
 - No fim, rode "node <skill canal-producao>/tools/lote.mjs status <lote>" nos lotes que mexeu e escreva um resumo curto do que fez e do que ficou pendente.`;
 function pedidoClaude(b, canal) {
   const perfil = lerPerfil(canal), nome = perfil.nome;
