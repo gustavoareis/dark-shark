@@ -126,9 +126,14 @@ function exec(v, exe, a, cwd, extraEnv = {}) { // roda um comando, guarda o fim 
 const palavras = (v) => { try { return fs.readFileSync(path.join(dir(v), 'work/script.txt'), 'utf8').split('\n').filter((l) => !l.startsWith('#')).join(' ').split(/\s+/).filter(Boolean).length; } catch { return 0; } };
 
 // status derivado do disco (o campo "status" do JSON só avança; "stills-ok" e "erro" vêm de quem conduz o lote)
+// só conta como enviado com o link do YouTube: sem link, um "postado" é só plano e o vídeo segue na fila
+const temLink = (v) => !!(v.postado && (v.postado.youtube || v.postado.youtubeId));
 function estado(v) {
-  if (v.postado?.privado) return 'enviado-privado';
-  if (v.postado) return v.postado.publicaEm && Date.parse(v.postado.publicaEm) > Date.now() ? 'agendado' : 'postado';
+  if (temLink(v) && v.postado.privado) return 'enviado-privado';
+  if (temLink(v)) { // sem publicaEm (registro à mão), a data do registro decide: dia que ainda não chegou é agendado
+    const quando = v.postado.publicaEm ? Date.parse(v.postado.publicaEm) : v.postado.data ? Date.parse(v.postado.data + 'T00:00:00') : 0;
+    return quando > Date.now() ? 'agendado' : 'postado';
+  }
   if (existe(v, 'publicacao/publicacao.json') && mp4(v)) return 'publicacao-ok';
   if (mp4(v)) return 'pronto';
   if (animado(v)) { // produzido pelo modo, fora do lote
@@ -427,7 +432,7 @@ function resolverFuso(f) {
   } };
 }
 const diaLocal = (t) => new Date(t - new Date(t).getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
-const jaEnviado = (v) => !!(v.postado || lerJSON(path.join(dir(v), 'publicacao', 'youtube.json'), null)?.id);
+const jaEnviado = (v) => !!(temLink(v) || lerJSON(path.join(dir(v), 'publicacao', 'youtube.json'), null)?.id);
 
 // distribui os vídeos da fila nos próximos horários livres do canal; devolve as linhas da tabela do calendário
 function agendar(fila) {
@@ -552,9 +557,12 @@ function postado() {
   travarEnvio('postado');
   const id = pos[0], v = serie.videos.find((x) => x.id === id || x.slug === id);
   if (!v) { console.log(`Vídeo "${id}" não está neste lote (ids: ${serie.videos.map((x) => x.id).join(', ')})`); process.exit(1); }
+  if (!opts.yt && !temLink(v)) { console.log('Falta o link do YouTube: lote.mjs postado <lote> <id> --yt <url>. Sem o link o vídeo não conta como no ar.'); process.exit(1); }
   if (opts.yt && !ytId(opts.yt)) { console.log('Link do YouTube não reconhecido: ' + opts.yt); process.exit(1); }
   v.postado = { ...(v.postado || {}), data: opts.data || v.postado?.data || new Date().toISOString().slice(0, 10) };
   if (opts.yt) { v.postado.youtube = opts.yt; v.postado.youtubeId = ytId(opts.yt); }
+  const ag = v.agendamento?.youtube; // registro à mão no dia do calendário: o horário de publicação é o do calendário
+  if (ag && ag.slice(0, 10) === v.postado.data) v.postado.publicaEm = ag; else if (opts.data) delete v.postado.publicaEm;
   console.log(`${v.id}: postado em ${v.postado.data}${opts.yt ? ' · ' + opts.yt : ''}`);
   status();
 }
