@@ -5,6 +5,8 @@ description: Vídeos animados feitos em código, narrados no Voice Studio deste 
 
 # Vídeos animados (4 modos, short 9:16 e vídeo longo 16:9)
 
+> **Perguntas ao usuário:** onde esta skill diz AskUserQuestion, use a ferramenta de perguntas com opções do seu agente (AskUserQuestion no Claude Code). Se não houver uma (Codex, por exemplo), pergunte em texto com as opções numeradas, a recomendada primeiro, e espere a resposta.
+
 Tudo é desenhado e animado em código e renderizado neste PC: sem IA de vídeo, sem custo de render. A narração sai **só do Voice Studio** (skill `voz`), e o tempo de cada palavra é tirado do próprio áudio pelo Whisper local. É isso que prende cenas, legendas e a boca dos personagens à fala.
 
 | Modo | O que sai | Formato | Guia |

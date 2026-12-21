@@ -2,7 +2,7 @@
 //
 //   node atalho.mjs [<pastaDosCanais>] [--remover] [--mostrar]
 //
-// Padrão: ~/canais. Rode a cópia instalada (~/.claude/skills/canal-painel/tools/atalho.mjs): o atalho aponta para
+// Padrão: ~/canais. Rode a cópia instalada (~/.claude/skills ou ~/.agents/skills/canal-painel/tools/atalho.mjs): o atalho aponta para
 // a pasta de onde este arquivo foi rodado. Copiar as skills de novo por cima não quebra o atalho.
 //   Windows: "Dark Shark.lnk" na área de trabalho (inclusive a do OneDrive), que roda o node numa janela
 //            minimizada na barra de tarefas. Fechar essa janela fecha o app. Dois cliques com o app já aberto só

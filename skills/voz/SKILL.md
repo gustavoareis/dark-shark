@@ -5,6 +5,8 @@ description: Gera narrações, locuções e áudios falados no Voice Studio (voi
 
 # voz (Voice Studio)
 
+> **Perguntas ao usuário:** onde esta skill diz AskUserQuestion, use a ferramenta de perguntas com opções do seu agente (AskUserQuestion no Claude Code). Se não houver uma (Codex, por exemplo), pergunte em texto com as opções numeradas, a recomendada primeiro, e espere a resposta.
+
 A narração é gerada **só no Voice Studio** (https://voicestudio.sh), o app gratuito de voz que roda **neste PC**, o mesmo onde os vídeos são montados. O Claude gera o áudio sozinho pela **API local** do app (`http://localhost:3900`, compatível com o `/v1/audio/speech` da OpenAI), sem precisar do usuário.
 
 Regras fixas:

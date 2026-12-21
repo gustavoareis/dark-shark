@@ -30,7 +30,7 @@ if (!arquivos.length) { console.log(`Nenhum vídeo em ${pasta}.`); process.exit(
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
 const py = opts.py || process.env.VIDEO_SKILLS_PY || path.join(os.homedir(), '.video-skills', 'venv', ...(process.platform === 'win32' ? ['Scripts', 'python.exe'] : ['bin', 'python']));
-// a skill video-animado ao lado desta (repositório skills/ ou ~/.claude/skills/); videos-animados = nome antigo
+// a skill video-animado ao lado desta (repositório skills/, ~/.claude/skills/ ou ~/.agents/skills/); videos-animados = nome antigo
 const vl = [opts.animados, process.env.VIDEOS_ANIMADOS_DIR, path.resolve(AQUI, '../../video-animado'), path.resolve(AQUI, '../../videos-animados')]
   .filter(Boolean).flatMap((d) => [path.join(path.resolve(d), 'comum', 'vozlocal.py'), path.join(path.resolve(d), 'scripts', 'vozlocal.py')]).find((f) => fs.existsSync(f));
 if (!fs.existsSync(py) || !vl) { console.log('Falta o Whisper local: prepare a skill video-animado (scripts/preparar.py) ou passe --py e --animados.'); process.exit(1); }

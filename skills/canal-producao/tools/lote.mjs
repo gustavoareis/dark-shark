@@ -103,7 +103,7 @@ const VOZ_MODO = ['voice/voice.wav', 'voices/dur.json', 'work/voz.wav', 'tempo.j
 const VOZ_DE = { desenhado: 'voice/voice.wav', estilos: 'voices/dur.json', avatarzinho: 'work/voz.wav', '3d': 'tempo.json' };
 const vozAnimado = (v) => { const pr = projeto(v); if (!pr) return false; const f = VOZ_DE[v.modo]; return f ? fs.existsSync(path.join(pr, f)) : VOZ_MODO.some((x) => fs.existsSync(path.join(pr, x))); };
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
-function skillAnimados() { // ao lado desta skill (repositório skills/ ou ~/.claude/skills/)
+function skillAnimados() { // ao lado desta skill (repositório skills/, ~/.claude/skills/ ou ~/.agents/skills/)
   const c = [opts.animados, process.env.VIDEOS_ANIMADOS_DIR, path.resolve(AQUI, '../../video-animado')].filter(Boolean).map((x) => path.resolve(x));
   const a = c.find((x) => fs.existsSync(path.join(x, 'SKILL.md')));
   if (!a) { console.log('Não achei a skill video-animado. Passe --animados <pasta>.'); process.exit(1); }

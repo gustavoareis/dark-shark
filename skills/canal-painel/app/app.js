@@ -61,6 +61,7 @@ const tentar = (fn) => async (...a) => { try { return await fn(...a); } catch (e
 
 // ---------- estado ----------
 let E = null; // /api/estado
+const IA = () => E?.ia?.nome || 'Claude'; // a IA que o app chama: Claude (Claude Code) ou Codex
 const S = { aba: 'producao', canalIdeias: localStorage.getItem('canalIdeias') || '', cacada: null, ordem: 'outlier', filtroProd: 'todos', sub: 'producao', periodo: +(localStorage.getItem('periodo') || 28), producao: null, diarios: {} };
 const nomeCanal = (c) => E?.canais.find((x) => x.canal === c)?.nome || c;
 const canalDe = (c) => E?.canais.find((x) => x.canal === c);
@@ -126,7 +127,7 @@ async function desenharIdeias() {
   const termoPadrao = (c.campos['Palavras-chave do nicho'] || '').split(',')[0].trim();
   el.innerHTML = `
   ${cabecalho({ titulo: 'Ideias', circulos: E.canais.length > 1 ? circulosCanais(S.canalIdeias) : '', filtro: `<button class="filtro-atual" disabled>${esc(c.nome)}</button>`,
-    dir: `<button class="btn" data-claude="pesquisa" data-canal="${esc(S.canalIdeias)}" title="O Claude pesquisa as tendências do nicho e atualiza a pauta">Pesquisar tendências</button>` })}
+    dir: `<button class="btn" data-claude="pesquisa" data-canal="${esc(S.canalIdeias)}" title="O ${IA()} pesquisa as tendências do nicho e atualiza a pauta">Pesquisar tendências</button>` })}
   <div class="barra">
     <input id="i-termos" placeholder="Caçar ideias: ${esc(termoPadrao || 'ex.: curiosidades históricas')}" style="flex:1;min-width:220px">
     <select id="i-dias" aria-label="Período"><option value="7">7 dias</option><option value="30" selected>30 dias</option><option value="90">90 dias</option><option value="365">1 ano</option></select>
@@ -134,7 +135,7 @@ async function desenharIdeias() {
     <button class="btn prim" id="i-cacar">Caçar</button>
   </div>
   <details class="cartao pauta"><summary>Pauta: ${ideias.length} ideia(s) esperando produção${c.pauta.length > ideias.length ? ` · ${c.pauta.length - ideias.length} já em produção ou publicada(s)` : ''}</summary>
-    ${c.pauta.length ? `<div style="overflow:auto"><table><thead><tr><th>#</th><th>Ideia</th><th>Gancho</th><th>Formato</th><th>Prioridade</th><th>Status</th></tr></thead><tbody>${c.pauta.map((p) => `<tr><td>${p.n}</td><td>${esc(p.ideia)}</td><td class="fraco">${esc(p.gancho)}</td><td>${esc(p.formato)}</td><td>${esc(p.prioridade)}</td><td>${esc(p.status)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="fraco">A pauta.md ainda está vazia. Cace ideias abaixo e use "Pôr na pauta", ou peça ao Claude para pesquisar tendências.</p>'}
+    ${c.pauta.length ? `<div style="overflow:auto"><table><thead><tr><th>#</th><th>Ideia</th><th>Gancho</th><th>Formato</th><th>Prioridade</th><th>Status</th></tr></thead><tbody>${c.pauta.map((p) => `<tr><td>${p.n}</td><td>${esc(p.ideia)}</td><td class="fraco">${esc(p.gancho)}</td><td>${esc(p.formato)}</td><td>${esc(p.prioridade)}</td><td>${esc(p.status)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="fraco">A pauta.md ainda está vazia. Cace ideias abaixo e use "Pôr na pauta", ou peça ao ${IA()} para pesquisar tendências.</p>'}
   </details>
   ${cacadas.length ? `<div class="cacadas"><span class="fraco mini">Caçadas salvas:</span>${cacadas.slice(0, 12).map((x) => `<button class="chip${x.arquivo === S.cacada ? ' ativo' : ''}" data-cacada="${esc(x.arquivo)}">${esc(x.termos)} <span class="fraco">· ${dataCurta(x.data)}</span></button>`).join('')}
     <span class="espaco"></span><label class="fraco mini">Ordenar <select id="i-ordem"><option value="outlier">Maior outlier</option><option value="vdia">Mais views por dia</option><option value="views">Mais views</option><option value="novos">Mais recentes</option></select></label></div>` : ''}
@@ -318,7 +319,7 @@ async function desenharProducao() {
   $('#p-novo').onclick = () => dialogoNovoLote();
   $('#p-atualizar').onclick = tentar(async () => { for (const l of lotes) await post('/api/lote/acao', { canal: l.canal, lote: l.lote, acao: 'status' }); avisar('Atualizando o status dos lotes…'); atualizarTarefas(); });
   const alvo = $('#p-conteudo');
-  if (S.sub === 'producao') alvo.innerHTML = emProd.length ? emProd.map(htmlLote).join('') : `<div class="vazio"><h2>Nada em produção</h2><p>Clique em "+ Novo lote": o Claude escolhe as ideias da pauta e escreve os roteiros. Você revisa e aprova em "Revisar roteiros", clica em Produzir e o resto (voz, cenas, render, título e capa, calendário) roda sozinho.</p></div>`;
+  if (S.sub === 'producao') alvo.innerHTML = emProd.length ? emProd.map(htmlLote).join('') : `<div class="vazio"><h2>Nada em produção</h2><p>Clique em "+ Novo lote": o ${IA()} escolhe as ideias da pauta e escreve os roteiros. Você revisa e aprova em "Revisar roteiros", clica em Produzir e o resto (voz, cenas, render, título e capa, calendário) roda sozinho.</p></div>`;
   if (S.sub === 'revisar') alvo.innerHTML = htmlRevisar(revisar, lotes);
   if (S.sub === 'fila') alvo.innerHTML = fila.length ? `<div class="grade-fila">${fila.map(htmlFila).join('')}</div>` : `<div class="vazio"><h2>Fila vazia</h2><p>Os vídeos aparecem aqui quando o MP4 e a publicação ficam prontos.</p></div>`;
   if (S.sub === 'agendados') alvo.innerHTML = agendados.length ? `<div class="cartao"><div style="overflow:auto"><table><thead><tr><th>Quando</th><th>Vídeo</th><th>Canal</th><th>YouTube</th></tr></thead><tbody>${agendados.map(htmlAgendado).join('')}</tbody></table></div></div>` : `<div class="vazio"><h2>Nada agendado</h2><p>Depois de subir pela Fila de upload, os vídeos aparecem aqui com a data em que vão ao ar.</p></div>`;
@@ -353,7 +354,7 @@ function htmlLote(l) {
         <button class="btn pequeno fantasma" data-abrir="lotes/${esc(l.lote)}" data-canal="${esc(l.canal)}">Pasta</button>
       </span></div>
     ${prod ? `<div class="faixa-prod${prod.fim ? ' fim' : ''}">${prod.fim ? (prod.parado ? 'Produção automática parada.' : 'Produção automática terminou.') : '<span class="rodando"></span> Produção automática:'} ${Object.entries(prod.videos).map(([id, x]) => `<span class="tag${x.etapa === 'parou' ? ' ruim' : x.etapa === 'pronto para subir' ? ' bom' : ''}" title="${esc(x.erro || '')}">${esc(id)}: ${esc(x.etapa)}</span>`).join(' ')}</div>` : ''}
-    ${l.pendencias ? `<div class="pendencias" style="margin-top:12px"><strong>Perguntas que o Claude deixou (pendencias.md):</strong>\n${esc(l.pendencias)}</div>` : ''}
+    ${l.pendencias ? `<div class="pendencias" style="margin-top:12px"><strong>Perguntas que o ${IA()} deixou (pendencias.md):</strong>\n${esc(l.pendencias)}</div>` : ''}
     ${l.videos.map((v) => {
       const cls = v.status === 'erro' || v.qa?.ok === false ? 'erro' : NA_FILA.includes(v.status) || NO_AR.includes(v.status) ? 'pronta' : '';
       return `<div class="linha">
@@ -371,7 +372,7 @@ function htmlLote(l) {
 function htmlRevisar(lista, lotes) {
   const aprovadosPorLote = lotes.map((l) => ({ l, n: l.videos.filter((v) => v.roteiroAprovado && EM_PRODUCAO.includes(v.status)).length })).filter((x) => x.n);
   const prontos = aprovadosPorLote.length ? `<div class="cartao faixa-hoje" style="border-left-color:var(--bom)">${aprovadosPorLote.map(({ l, n }) => `<span><strong>${n}</strong> aprovado(s) em ${esc(nomeCanal(l.canal))} · lote ${esc(l.lote)}</span> ${botaoProduzir(l, n)}`).join('<span class="fraco">·</span>')}</div>` : '';
-  if (!lista.length) return prontos + `<div class="vazio"><h2>Nenhum roteiro esperando revisão</h2><p>Quando o Claude terminar os roteiros de um lote novo, eles aparecem aqui para você ler, ajustar e aprovar.</p></div>`;
+  if (!lista.length) return prontos + `<div class="vazio"><h2>Nenhum roteiro esperando revisão</h2><p>Quando o ${IA()} terminar os roteiros de um lote novo, eles aparecem aqui para você ler, ajustar e aprovar.</p></div>`;
   const grupos = {};
   for (const v of lista) (grupos[`${v.canal}|${v.lote}`] ||= []).push(v);
   return prontos + Object.entries(grupos).map(([k, vs]) => {
@@ -399,7 +400,7 @@ function htmlFila(v) {
       <div>${qa}</div>
       <div class="acoes">${v.status === 'publicacao-ok'
         ? `<button class="btn pequeno prim" data-enviar="${esc(v.id)}" data-lote="${esc(v.lote)}" data-canal="${esc(v.canal)}"${v.qa?.ok === false ? ' title="QA falhou: confira o vídeo antes"' : ''}>Subir</button><button class="btn pequeno" data-seo="${esc(v.id)}" data-lote="${esc(v.lote)}" data-canal="${esc(v.canal)}">Editar SEO</button>`
-        : `<button class="btn pequeno prim" data-preparar="${esc(v.id)}" data-lote="${esc(v.lote)}" data-canal="${esc(v.canal)}">Preparar publicação (Claude)</button>`}
+        : `<button class="btn pequeno prim" data-preparar="${esc(v.id)}" data-lote="${esc(v.lote)}" data-canal="${esc(v.canal)}">Preparar publicação (${IA()})</button>`}
         ${v.mp4 ? `<a class="btn pequeno fantasma" target="_blank" href="${arquivo(v.canal, v.mp4)}">Ver vídeo</a>` : ''}
         <button class="btn pequeno fantasma" data-abrir="${esc(v.pasta)}/publicacao" data-canal="${esc(v.canal)}">Pasta</button></div>
     </div></article>`;
@@ -501,12 +502,12 @@ function dialogoCalendario(canal, lote) {
 function dialogoNovoLote() {
   const c0 = S.filtroProd !== 'todos' ? S.filtroProd : E.canais[0].canal;
   const ideiasDe = (c) => canalDe(c).pauta.filter((p) => /^ideia/i.test(p.status)).sort((a, b) => ({ alta: 0, média: 1, media: 1, baixa: 2 }[a.prioridade] ?? 3) - ({ alta: 0, média: 1, media: 1, baixa: 2 }[b.prioridade] ?? 3));
-  const lista = (c) => { const ids = ideiasDe(c); return ids.length ? ids.map((p) => `<label><input type="checkbox" value="${p.n}"> <span>#${p.n} ${esc(p.ideia)} <span class="fraco mini">· ${esc(p.prioridade)}${p.formato ? ' · ' + esc(p.formato) : ''}</span></span></label>`).join('') : '<span class="fraco mini">A pauta não tem ideias. O Claude pesquisa e completa antes de escrever.</span>'; };
+  const lista = (c) => { const ids = ideiasDe(c); return ids.length ? ids.map((p) => `<label><input type="checkbox" value="${p.n}"> <span>#${p.n} ${esc(p.ideia)} <span class="fraco mini">· ${esc(p.prioridade)}${p.formato ? ' · ' + esc(p.formato) : ''}</span></span></label>`).join('') : `<span class="fraco mini">A pauta não tem ideias. O ${IA()} pesquisa e completa antes de escrever.</span>`; };
   abrirDialogo(`<h2>Novo lote</h2>
     <div class="form2"><label class="campo">Canal<select name="canal">${opcoesCanais(c0)}</select></label><label class="campo">Quantos vídeos<input type="number" name="quantidade" min="1" max="30" value="7"></label></div>
     <div class="campo"><span class="fraco mini">Ideias da pauta (opcional: sem marcar nenhuma, ele pega as de prioridade alta)</span><div class="lista-ideias" data-ideias>${lista(c0)}</div></div>
     <label class="campo">Pedido extra (opcional)<textarea name="extra" rows="2" placeholder="ex.: metade em vídeo-cartoon, evite temas de guerra"></textarea></label>
-    <p class="fraco mini" style="margin:0">O Claude monta o lote e escreve os roteiros, e para. Você revisa em "Revisar roteiros", aprova e clica em <strong>Produzir</strong>: voz, cenas, render, título, capa e calendário seguem sozinhos. Subir no YouTube é sempre um clique seu.</p>
+    <p class="fraco mini" style="margin:0">O ${IA()} monta o lote e escreve os roteiros, e para. Você revisa em "Revisar roteiros", aprova e clica em <strong>Produzir</strong>: voz, cenas, render, título, capa e calendário seguem sozinhos. Subir no YouTube é sempre um clique seu.</p>
     <div class="rodape"><button class="btn" value="cancelar" formnovalidate>Cancelar</button><button class="btn prim" value="ok">Criar lote</button></div>`,
   async (f) => {
     const marcadas = $$('[data-ideias] input:checked', f).map((i) => { const p = canalDe(f.canal.value).pauta.find((x) => String(x.n) === i.value); return `#${p.n} "${p.ideia}"`; });
@@ -520,14 +521,14 @@ async function pedirClaude(b, nome, jaNoDialogo = false) {
   try {
     const r = await post('/api/claude', b);
     if (r.claude === false) {
-      const mostrar = () => abrirDialogo(`<h2>${esc(nome)}</h2><p class="fraco" style="margin:0">Não achei o Claude Code neste PC (comando <code>claude</code>). Abra o Claude Code na pasta abaixo e cole o pedido:</p>
+      const mostrar = () => abrirDialogo(`<h2>${esc(nome)}</h2><p class="fraco" style="margin:0">Não achei o Claude Code nem o Codex neste PC (comandos <code>claude</code> e <code>codex</code>). Abra um dos dois na pasta abaixo e cole o pedido:</p>
         <pre class="pedido">${esc(r.pasta)}</pre><pre class="pedido" data-pedido>${esc(r.pedido)}</pre>
         <div class="rodape"><button class="btn" type="button" data-copiar>Copiar pedido</button><button class="btn prim" value="ok">Fechar</button></div>`, null);
       if (jaNoDialogo) setTimeout(mostrar, 0); else mostrar();
       setTimeout(() => { const bt = $('[data-copiar]'); if (bt) bt.onclick = () => navigator.clipboard.writeText(r.pedido).then(() => avisar('Pedido copiado.', 'bom')); }, 10);
       return;
     }
-    avisar(`${nome}: o Claude está trabalhando (acompanhe em Tarefas).`); atualizarTarefas(true);
+    avisar(`${nome}: o ${IA()} está trabalhando (acompanhe em Tarefas).`); atualizarTarefas(true);
   } catch (e) { avisar(e.message, 'ruim'); }
 }
 
@@ -671,7 +672,7 @@ $('#log-voltar').onclick = () => { logAberto = null; $('#log-tarefa').hidden = t
 function desenharTarefas(ts) {
   $('#lista-tarefas').innerHTML = ts.length ? ts.map((t) => `<div class="tarefa" data-tarefa="${esc(t.id)}"><span class="est ${esc(t.estado)}" title="${esc(t.estado)}"></span>
     <div style="min-width:0"><div>${esc(t.titulo)}</div><div class="ult">${esc(t.estado === 'na-fila' ? 'na fila' : t.ultima || t.estado)}</div></div>
-    <span class="fraco mini num">${t.inicio ? new Date(t.inicio).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : ''}</span></div>`).join('') : '<p class="fraco" style="padding:14px">Nenhuma tarefa ainda. Os botões do app (caçar, narrar, renderizar, subir, Claude) aparecem aqui com o log.</p>';
+    <span class="fraco mini num">${t.inicio ? new Date(t.inicio).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : ''}</span></div>`).join('') : '<p class="fraco" style="padding:14px">Nenhuma tarefa ainda. Os botões do app (caçar, narrar, renderizar, subir, ${IA()}) aparecem aqui com o log.</p>';
   $$('[data-tarefa]').forEach((d) => { d.onclick = () => mostrarLog(d.dataset.tarefa); });
 }
 async function mostrarLog(id) {

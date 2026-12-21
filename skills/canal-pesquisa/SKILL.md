@@ -5,6 +5,8 @@ description: Pesquisa de nicho e tendências para canal dark de Shorts no YouTub
 
 # Pesquisa de nicho e tendências → pauta do canal
 
+> **Perguntas ao usuário:** onde esta skill diz AskUserQuestion, use a ferramenta de perguntas com opções do seu agente (AskUserQuestion no Claude Code). Se não houver uma (Codex, por exemplo), pergunte em texto com as opções numeradas, a recomendada primeiro, e espere a resposta.
+
 Transforma dados do YouTube em decisões: **qual nicho**, **que formato e tema estão estourando agora** e **quais vídeos produzir**, numa `pauta.md` que as skills de vídeo e a `canal-producao` consomem.
 
 ## Regras

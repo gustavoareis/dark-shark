@@ -8,13 +8,14 @@ node $HOME\.claude\skills\canal-painel\tools\verificar.mjs
 
 | Sintoma | Causa provável | O que fazer |
 |---|---|---|
-| O Claude parece usar uma versão antiga das skills | as skills em `~/.claude/skills` são cópias, não links | rode `.\instalar.ps1` (ou `bash instalar.sh`) de novo; o verificador mostra "Skills ligadas ao repositório" |
+| O Claude ou o Codex parece usar uma versão antiga das skills | as skills em `~/.claude/skills` ou `~/.agents/skills` são cópias, não links | rode `.\instalar.ps1` (ou `bash instalar.sh`) de novo; o verificador mostra "Skills no Claude Code" e "Skills no Codex" |
 | "Voice Studio fechado" / narração para com código 4 | o app de voz não está aberto | abra o Voice Studio e clique em **Produzir** de novo (ou rode o `narrar` de novo) |
 | "Falta a voz" | o `canal.md` não tem `- Voz (Voice Studio): <id>` | **Canais → Editar perfil** e escolha a voz (com o Voice Studio aberto) |
 | Produção automática: vídeo "parou" na montagem | o Claude não conseguiu chegar às cenas aprovadas | passe o mouse em "parou" para ver o motivo, leia o `pendencias.md` do lote e o log da tarefa em **Tarefas**; resolva e clique em **Produzir** |
 | Vídeo "parou" no render / status "erro" | erro no `story.js` ou falta de voz/timing | veja o fim do `lote.log` do lote; clique em **Produzir** (o Claude corrige e marca de novo) |
 | QA falhou | tela preta, sem áudio, resolução errada ou Short com mais de 3 min | veja a falha no aviso do QA, corrija e rode **QA** em "Etapas à mão" |
-| Botão Produzir só mostra um texto para colar | o comando `claude` não está no PATH | instale o Claude Code (`npm i -g @anthropic-ai/claude-code`) e abra a Central de novo |
+| Botão Produzir só mostra um texto para colar | nem `claude` nem `codex` estão no PATH | instale o Claude Code (`npm i -g @anthropic-ai/claude-code`) ou o Codex (`npm i -g @openai/codex`) e abra a Central de novo |
+| Com o Codex, um vídeo para com erro de permissão no log | a sandbox do Codex não deixou escrever numa pasta | ponha `"codexSandbox": "livre"` no `~/canais/.painel/config.json` e clique em Produzir de novo |
 | "Sem chave da YouTube Data API" | falta `skills\canal-pesquisa\key.txt` | passo 3 de [primeiro-uso.md](primeiro-uso.md) |
 | "Sem cliente OAuth" ao subir ou conectar | falta `skills\canal-publicacao\client_secret.json` | passo 4 de [primeiro-uso.md](primeiro-uso.md) |
 | Vídeo subiu e ficou travado como privado | o projeto do Google não passou na auditoria da YouTube API | peça a auditoria (passo 4.3); até lá, suba pelo YouTube Studio e registre com `lote.mjs postado` |

@@ -2,7 +2,7 @@
   "name": "dark-shark",
   "private": true,
   "type": "module",
-  "description": "Skills do Claude Code e app local para canais dark no YouTube",
+  "description": "Skills do Claude Code e do Codex e app local para canais dark no YouTube",
   "engines": { "node": ">=20" },
   "scripts": {
     "test": "node --test test/*.test.mjs"

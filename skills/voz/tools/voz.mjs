@@ -88,7 +88,7 @@ function alvosDePausa(texto, pausa) { // uma entrada por palavra falada: pausa d
 function whisper() {
   const home = os.homedir(), win = process.platform === 'win32';
   const py = process.env.VIDEO_SKILLS_PY || path.join(home, '.video-skills', 'venv', ...(win ? ['Scripts', 'python.exe'] : ['bin', 'python']));
-  const dirs = [process.env.VIDEOS_ANIMADOS_DIR, path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/(\w:)/, '$1')), '../../video-animado'), path.join(home, '.claude', 'skills', 'video-animado')].filter(Boolean);
+  const dirs = [process.env.VIDEOS_ANIMADOS_DIR, path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/(\w:)/, '$1')), '../../video-animado'), ...['.claude', '.agents'].map((a) => path.join(home, a, 'skills', 'video-animado'))].filter(Boolean); // Claude Code ou Codex
   const vl = dirs.map((d) => path.join(d, 'comum', 'vozlocal.py')).find((f) => fs.existsSync(f));
   return fs.existsSync(py) && vl ? { py, vl } : null;
 }

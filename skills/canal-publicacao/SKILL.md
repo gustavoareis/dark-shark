@@ -5,6 +5,8 @@ description: Prepara um vídeo pronto para publicar no YouTube (Shorts ou vídeo
 
 # Publicação: título, descrição, capa e metadados
 
+> **Perguntas ao usuário:** onde esta skill diz AskUserQuestion, use a ferramenta de perguntas com opções do seu agente (AskUserQuestion no Claude Code). Se não houver uma (Codex, por exemplo), pergunte em texto com as opções numeradas, a recomendada primeiro, e espere a resposta.
+
 Entrada: a pasta de um projeto das skills de vídeo (tem `out/<titulo>.mp4`, `work/script.txt` e, se o render foi local, `frames/`). Projetos da `video-animado` têm outro desenho: o MP4 em `out/` (no lote) ou `renders/final.mp4`, o roteiro no `voice/script.json`, `lines.json`, `roteiro.txt` ou `roteiro.json` do modo; a capa sai de `--imagem` (um quadro limpo do motor do modo) ou `--segundo` (quadro do MP4). Saída, em `<projeto>/publicacao/`:
 
 ```

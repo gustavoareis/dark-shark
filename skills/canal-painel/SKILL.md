@@ -34,6 +34,8 @@ No fim, `lote.mjs calendario --prontos` dá data aos vídeos prontos (horários 
 
 **Claude pelo app**: o log de cada tarefa do Claude é ao vivo (`--output-format stream-json`: o que ele escreve, cada ferramenta e cada erro; o JSON bruto fica em `<id>.jsonl` ao lado do log). Comandos que ele quis rodar e não tinha permissão vão para o `pendencias.md` do lote. Ele roda com `DARK_SHARK_SEM_ENVIO=1`: `lote.mjs enviar/postado` e `youtube.mjs enviar/comentar` recusam (código 5). "+ Novo lote" (roteiros e para), "Produzir" (montar e publicação de cada vídeo), "Preparar publicação" e "Pesquisar tendências" rodam `claude -p` na pasta do canal, sem ninguém olhando, com as ferramentas limitadas (ler e escrever arquivos, skills, node, python, ffmpeg) e as regras: não usar AskUserQuestion (a dúvida vai para `pendencias.md` do lote, que aparece no app), nunca enviar nem marcar como postado. Sem o comando `claude`, o app mostra o pedido pronto para colar.
 
+**Codex pelo app**: com `"motor": "codex"` no `config.json` (ou sem o Claude Code instalado e com o Codex), os mesmos botões rodam `codex exec --json` com o pedido pela entrada padrão, sandbox `workspace-write` com rede, escrevendo só na pasta dos canais, nas skills, em `~/.video-skills` e em `~/Documents/Mascote` (`"codexSandbox": "livre"` tira a sandbox). O log ao vivo sai do `codex-saida.mjs`, comandos recusados vão para o `pendencias.md` e a trava `DARK_SHARK_SEM_ENVIO=1` vale igual. Comando, modelo e opções em `tools/motor.mjs`.
+
 **Quando rodar em modo `-p` pelo app** (o pedido termina com "Regras desta execução"): siga as regras do pedido acima das da skill que for usar; no lugar de cada pergunta ao usuário, escolha a opção mais segura e anote a pergunta e a escolha em `pendencias.md`.
 
 Configuração opcional em `<pastaDosCanais>/.painel/config.json`: `{"porta": 3901, "limiteUploads": 6, "cotaDiaria": 10000, "claude": "claude", "voiceStudio": "http://localhost:3900"}` (`claude` aceita o caminho completo do executável; `voiceStudio` vale para o app, o verificador e a narração do lote).
@@ -42,7 +44,7 @@ Configuração opcional em `<pastaDosCanais>/.painel/config.json`: `{"porta": 39
 
 ## Ferramentas de linha de comando (`tools/`)
 
-- `node <skill>/tools/verificar.mjs [<pastaDosCanais>] [--json]`: confere Node, ffmpeg, Claude Code, Whisper local, se as skills em `~/.claude/skills` são links para o repositório (e não cópias velhas), Voice Studio aberto, chave da YouTube Data API, cliente OAuth, Playwright, e o perfil e o login de cada canal. Cada falta vem com o "como resolver". Sai com código 1 se falta algo obrigatório. Rode quando o usuário perguntar o que falta configurar ou quando algo falhar sem motivo claro.
+- `node <skill>/tools/verificar.mjs [<pastaDosCanais>] [--json]`: confere Node, ffmpeg, Claude Code ou Codex, Whisper local, se as skills em `~/.claude/skills` (Claude Code) e `~/.agents/skills` (Codex) são links para o repositório (e não cópias velhas), Voice Studio aberto, chave da YouTube Data API, cliente OAuth, Playwright, e o perfil e o login de cada canal. Cada falta vem com o "como resolver". Sai com código 1 se falta algo obrigatório. Rode quando o usuário perguntar o que falta configurar ou quando algo falhar sem motivo claro.
 - `node <skill>/tools/semana.mjs [<pastaDosCanais | pastaDoCanal>] [--sem-rede] [--dias 90]`: para cada canal, `lote.mjs historico` → `yt.mjs meus` (views; precisa da chave) → `youtube.mjs metricas` e `diario` (só com login) → grava `pesquisa/<data>-semana.md` e `.json`. Falta de chave, login ou internet vira aviso no relatório, sem parar. `--sem-rede` usa só os números salvos (rápido; serve para "o que está agendado").
 - `tools/app.mjs` + `app/` (index.html, app.js, app.css, ícone): a Central. `tools/atalho.mjs [<pastaDosCanais>] [--remover]`: o atalho na área de trabalho. `tools/dados.mjs`: a leitura e as contas que o app e o relatório usam (moldes, formatos, vídeos que morreram, pendências, disco).
 
@@ -72,7 +74,8 @@ Cada vídeo tem um **molde**, o tipo da 1ª frase falada: `pergunta`, `numero` (
 Quando o usuário pedir, crie a tarefa no PowerShell (sem administrador; roda com o usuário logado):
 
 ```powershell
-$a = New-ScheduledTaskAction -Execute (Get-Command node).Source -Argument "`"$HOME\.claude\skills\canal-painel\tools\semana.mjs`" `"$HOME\canais`""
+$sk = "$HOME\.claude\skills\canal-painel"   # no Codex: "$HOME\.agents\skills\canal-painel"
+$a = New-ScheduledTaskAction -Execute (Get-Command node).Source -Argument "`"$sk\tools\semana.mjs`" `"$HOME\canais`""
 $t = New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday -At 8:47am
 $c = New-ScheduledTaskSettingsSet -StartWhenAvailable -ExecutionTimeLimit (New-TimeSpan -Hours 2)
 Register-ScheduledTask -TaskName "Canais - relatorio da semana" -Action $a -Trigger $t -Settings $c -Force

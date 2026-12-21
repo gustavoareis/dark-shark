@@ -81,7 +81,7 @@ function whisperTimes(tokens) {
   const home = os.homedir(), win = process.platform === 'win32';
   const py = process.env.VIDEO_SKILLS_PY || path.join(home, '.video-skills', 'venv', ...(win ? ['Scripts', 'python.exe'] : ['bin', 'python']));
   const ia = args.indexOf('--animados');
-  const dirs = [ia >= 0 ? args[ia + 1] : null, process.env.VIDEOS_ANIMADOS_DIR, ...['video-animado', 'videos-animados'].map((n) => path.join(home, '.claude', 'skills', n))].filter(Boolean);
+  const dirs = [ia >= 0 ? args[ia + 1] : null, process.env.VIDEOS_ANIMADOS_DIR, ...['.claude', '.agents'].flatMap((a) => ['video-animado', 'videos-animados'].map((n) => path.join(home, a, 'skills', n)))] // Claude Code ou Codex.filter(Boolean);
   const vl = dirs.flatMap((d) => [path.join(d, 'comum', 'vozlocal.py'), path.join(d, 'scripts', 'vozlocal.py')]).find((f) => fs.existsSync(f));
   if (!fs.existsSync(py) || !vl) { console.log('timing: Whisper local não encontrado (skill video-animado), usando só as pausas'); return null; }
   const norm = (w) => w.toLowerCase().normalize('NFD').replace(/[^\p{L}\p{N}]/gu, '');

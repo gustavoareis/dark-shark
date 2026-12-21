@@ -8,7 +8,7 @@ Faça uma vez, nesta ordem. No fim, a aba **Canais → Configuração deste PC**
 |---|---|---|
 | Node 20+ | rodar as skills e o app | `winget install OpenJS.NodeJS.LTS` |
 | ffmpeg | montar os MP4 e conferir áudio | `winget install Gyan.FFmpeg` |
-| Claude Code | os botões do app que escrevem roteiro, montam cenas e preparam a publicação | `npm i -g @anthropic-ai/claude-code`, depois `claude` uma vez para entrar na conta |
+| Claude Code **ou** Codex | os botões do app que escrevem roteiro, montam cenas e preparam a publicação | Claude Code: `npm i -g @anthropic-ai/claude-code`, depois `claude` uma vez para entrar na conta. Codex: `npm i -g @openai/codex`, depois `codex` uma vez para entrar. Com os dois instalados o app usa o Claude Code; para trocar, veja "Claude Code ou Codex" no README |
 | Voice Studio | a narração (roda neste PC, de graça) | https://voicestudio.sh/pt-BR/ |
 | Python 3.11 + Whisper (opcional) | obrigatório só para a skill `video-animado`; nos outros formatos deixa a legenda no tempo exato | `py skills\video-animado\comum\preparar.py` |
 
@@ -25,7 +25,7 @@ powershell -ExecutionPolicy Bypass -File .\instalar.ps1
 No Mac ou no Linux: `bash instalar.sh` (opções `--canais <pasta>`, `--sem-atalho`, `--sem-playwright`). O atalho fica na mesa como `Dark Shark.command` (Mac) ou `dark-shark.desktop` (Linux).
 
 O instalador:
-- troca as pastas de `~/.claude/skills` por **links** para `skills/` deste repositório. As cópias antigas vão para `~/.claude/skills-backup/<data>/` e nada é apagado. Se a cópia antiga tinha a sua chave (`key.txt`) ou o cliente OAuth (`client_secret.json`), eles são trazidos para o repositório, sempre fora do git;
+- troca as pastas de `~/.claude/skills` (Claude Code) e `~/.agents/skills` (Codex) por **links** para `skills/` deste repositório. As cópias antigas vão para `~/.claude/skills-backup/<data>/` (ou `~/.agents/skills-backup/<data>/`) e nada é apagado. Se a cópia antiga tinha a sua chave (`key.txt`) ou o cliente OAuth (`client_secret.json`), eles são trazidos para o repositório, sempre fora do git;
 - tira as skills com nomes antigos (`free-voice`, `cartoon-short`, `publicacao`...);
 - instala o Playwright e o Chromium uma vez, em `~/canais` (todos os vídeos usam o mesmo);
 - cria o atalho **Dark Shark** na área de trabalho;

@@ -50,12 +50,16 @@ export function criarLeitor() {
   };
 }
 
-// trecho para o pendencias.md com o que o Claude quis rodar e não pôde (repetidos aparecem uma vez)
-export function textoNegadas(titulo, negadas, quando = new Date()) {
+// trecho para o pendencias.md com o que a IA quis rodar e não pôde (repetidos aparecem uma vez); serve ao Claude e ao Codex
+const PORQUE = {
+  claude: 'pelo app ele só pode ler e escrever arquivos e rodar node, python, ffmpeg e afins',
+  codex: 'pelo app ele roda numa sandbox que só escreve na pasta dos canais, nas skills e nas pastas dos vídeos',
+};
+export function textoNegadas(titulo, negadas, quando = new Date(), motor = { id: 'claude', nome: 'Claude', programa: 'Claude Code' }) {
   const itens = [...new Set(negadas.map((n) => resumoFerramenta(n.tool_name, n.tool_input)))];
   if (!itens.length) return '';
   return [`## ${quando.toLocaleString('pt-BR')} · ${titulo}`, '',
-    'O Claude tentou e não teve permissão (pelo app ele só pode ler e escrever arquivos e rodar node, python, ffmpeg e afins):',
+    `O ${motor.nome} tentou e não teve permissão (${PORQUE[motor.id] || PORQUE.claude}):`,
     ...itens.map((i) => `- ${i.replace(/`/g, "'")}`), '',
-    'Se algum era necessário, rode você mesmo ou peça pelo chat do Claude Code, e clique em Produzir de novo.', '', ''].join('\n');
+    `Se algum era necessário, rode você mesmo ou peça pelo chat do ${motor.programa}, e clique em Produzir de novo.`, '', ''].join('\n');
 }

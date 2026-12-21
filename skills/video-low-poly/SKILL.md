@@ -5,6 +5,8 @@ description: Faz shorts verticais low-poly em pt-BR no formato tutorial absurdo 
 
 # Low-poly short (versão genérica): ideia → roteiro → narração → MP4 final
 
+> **Perguntas ao usuário:** onde esta skill diz AskUserQuestion, use a ferramenta de perguntas com opções do seu agente (AskUserQuestion no Claude Code). Se não houver uma (Codex, por exemplo), pergunte em texto com as opções numeradas, a recomendada primeiro, e espere a resposta.
+
 **O formato** (extraído de 12 vídeos de referência de um canal pt-BR, métricas em `referencia/analise.md`): um "tutorial" absurdo narrado em segunda pessoa, rápido e sério, onde cada solução cria um problema maior, até um fechamento irônico. Mundo 3D low-poly flat-shaded (cores saturadas, sombras suaves, céu limpo), personagem genérico em bloco, objetos e animais com olhos e boca, cortes secos a cada ~2,3 s, um push-in lento em todo plano, legenda de uma palavra por vez, rótulos amarelos dando nome pomposo a cada "técnica", onomatopeias, balões, confete no "Parabéns!" e um CTA que emenda de volta no começo (loop).
 
 Saída: 1080x1920, 30 fps, exatamente a duração da narração. A voz do usuário nunca é alterada. Música e SFX são sintetizados pelo kit.
@@ -83,7 +85,7 @@ Guarde o texto final; ele dirige o timing. Se a gravação mudar o texto, peça 
 
 ## Narração com a voz (Voice Studio, quando o usuário escolhe gerar)
 
-A narração é gerada por você no **Voice Studio** deste PC, pela API local dele (`voz/tools/voz.mjs`), sem o usuário precisar fazer nada. Siga a skill de áudio `voz` (`~/.claude/skills/voz/SKILL.md`). Nunca gere voz de outro jeito (nada de API de TTS na nuvem ou outro script de síntese).
+A narração é gerada por você no **Voice Studio** deste PC, pela API local dele (`voz/tools/voz.mjs`), sem o usuário precisar fazer nada. Siga a skill de áudio `voz` (`../voz/SKILL.md`, na pasta vizinha desta skill). Nunca gere voz de outro jeito (nada de API de TTS na nuvem ou outro script de síntese).
 
 1. **Prepare o projeto:** rode antes o `setup.mjs` da Etapa 4 (ele cria a pasta do projeto com `work/`) e salve o roteiro final como `work/script.txt`, como a 4.1 pede. Depois **monte o texto falado** em `work/narracao.txt`: o roteiro final exatamente como está em `work/script.txt`, sem as linhas com `#` e sem os `*asteriscos*` de destaque. Não acrescente nem tire palavras, porque o timing alinha o roteiro à voz. Números por extenso. Sem tags como `<laugh>` ou `[pausa]`. A pontuação já cria as pausas.
 2. **Gere a voz** como manda a voz: `voz.mjs gerar work/narracao.txt voice.wav --voz <id> --estilo <estilo>`. A voz é a do `canal.md` (`Voz (Voice Studio)`); se não houver, liste com `voz.mjs vozes` e pergunte ao usuário uma vez. Estilo: o do `canal.md` ou "sério fingindo que é óbvio, ritmo rápido, pausas curtas". Se o Voice Studio estiver fechado, abra o app ou peça ao usuário para abrir.

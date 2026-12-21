@@ -1,6 +1,7 @@
 // Dark Shark: app local (só neste PC) com abas Ideias, Canais, Produção e Painel. Os botões rodam as
 // ferramentas das outras skills numa fila de tarefas; o que pede criatividade (roteiros, cenas, publicação, pesquisa)
-// vai para o Claude Code em modo não interativo (claude -p). Você só aprova os roteiros e clica em Subir.
+// vai para a IA em modo não interativo: o Claude Code (claude -p) ou o Codex (codex exec), veja motor.mjs.
+// Você só aprova os roteiros e clica em Subir.
 //
 // Produção automática ("Produzir"): cada vídeo de roteiro aprovado passa por
 //   montar (Claude: narração, timing, cenas, stills → "stills-ok") → render (lote.mjs) → publicar (Claude: título,
@@ -12,8 +13,10 @@
 //
 // Padrão: ~/canais. Abre http://127.0.0.1:3901 no navegador. Feche com Ctrl+C (as tarefas em andamento param).
 // Configuração opcional em <pastaDosCanais>/.painel/config.json:
-//   { "porta": 3901, "limiteUploads": 6, "cotaDiaria": 10000, "claude": "claude", "voiceStudio": "http://localhost:3900" }
-//   (cotaDiaria: unidades por dia do projeto do Google; mude só se o Google aumentou a sua)
+//   { "porta": 3901, "limiteUploads": 6, "cotaDiaria": 10000, "motor": "auto", "claude": "claude", "codex": "codex",
+//     "voiceStudio": "http://localhost:3900" }
+//   (cotaDiaria: unidades por dia do projeto do Google; mude só se o Google aumentou a sua. motor: "claude", "codex"
+//   ou "auto", que usa o Claude Code se estiver instalado e senão o Codex; mais opções em motor.mjs)
 // Os logs das tarefas ficam em <pastaDosCanais>/.painel/tarefas/.
 //
 // Segurança: escuta só em 127.0.0.1, confere o Host e exige o código da sessão (gerado a cada início) em toda
@@ -26,7 +29,8 @@ import crypto from 'node:crypto';
 import { spawn, spawnSync } from 'node:child_process';
 import { AQUI, canaisEm, lerCanal, lerJSON, hoje } from './dados.mjs';
 import { verificar } from './verificar.mjs';
-import { criarLeitor, textoNegadas } from './claude-saida.mjs';
+import { textoNegadas } from './claude-saida.mjs';
+import { escolherMotor, argsMotor, criarLeitorMotor, pastasCodex, regrasSemDono } from './motor.mjs';
 import { lerCota, diaPacifico, zeraEm, CUSTO_ENVIO } from './cota.mjs';
 
 const args = process.argv.slice(2), opts = {}, pos = [];
@@ -37,7 +41,7 @@ const RAIZ = path.resolve(pos[0] || path.join(os.homedir(), 'canais'));
 fs.mkdirSync(RAIZ, { recursive: true });
 const PAINEL = path.join(RAIZ, '.painel'), TAREFAS = path.join(PAINEL, 'tarefas');
 fs.mkdirSync(TAREFAS, { recursive: true });
-const CFG = { porta: 3901, limiteUploads: 6, claude: 'claude', voiceStudio: process.env.VOICESTUDIO_URL || `http://localhost:${process.env.OMNIVOICE_PORT || 3900}`, ...lerJSON(path.join(PAINEL, 'config.json'), {}) };
+const CFG = { porta: 3901, limiteUploads: 6, motor: 'auto', claude: 'claude', codex: 'codex', voiceStudio: process.env.VOICESTUDIO_URL || `http://localhost:${process.env.OMNIVOICE_PORT || 3900}`, ...lerJSON(path.join(PAINEL, 'config.json'), {}) };
 CFG.voiceStudio = String(CFG.voiceStudio).replace(/\/$/, '');
 process.env.VOICESTUDIO_URL = CFG.voiceStudio;
 const COTA = path.join(PAINEL, 'cota.json');
@@ -54,7 +58,9 @@ const VALIDAR = ferramenta('canal-publicacao', 'validar.mjs'), SEMANA = ferramen
 const { moldeDaFrase, primeiraFrase, MOLDES } = await import(new URL('../../canal-producao/tools/moldes.mjs', import.meta.url))
   .catch(() => ({ moldeDaFrase: () => null, primeiraFrase: (s) => String(s || '').split(/(?<=[.!?])\s/)[0], MOLDES: {} }));
 
-const temClaude = path.isAbsolute(CFG.claude) ? fs.existsSync(CFG.claude) : spawnSync(WIN ? 'where' : 'which', [CFG.claude], { encoding: 'utf8' }).status === 0; // "claude" no PATH ou o caminho completo no config.json
+const achar = (cmd) => (path.isAbsolute(cmd) ? fs.existsSync(cmd) : spawnSync(WIN ? 'where' : 'which', [cmd], { encoding: 'utf8' }).status === 0); // no PATH ou o caminho completo no config.json
+const MOTOR = escolherMotor(CFG, achar); // Claude Code ou Codex
+const temIA = MOTOR.achado;
 
 // ---------- utilidades ----------
 const ler = (f) => { try { return fs.readFileSync(f, 'utf8'); } catch { return ''; } };
@@ -222,7 +228,7 @@ const ANSI = /\x1b\[[0-9;?]*[A-Za-z]/g;
 function novaTarefa(t) {
   const id = `${Date.now().toString(36)}-${++seq}`;
   const tf = { id, fila: t.fila || 'producao', titulo: t.titulo, canal: t.canal || null, lote: t.lote || null, ids: t.ids || null, tipo: t.tipo,
-    estado: 'na-fila', criada: new Date().toISOString(), inicio: null, fim: null, ultima: '', log: path.join(TAREFAS, id + '.log'), exe: t.exe, args: t.args, cwd: t.cwd, entrada: t.entrada || null, env: t.env || null, claude: !!t.claude, depois: t.depois || null };
+    estado: 'na-fila', criada: new Date().toISOString(), inicio: null, fim: null, ultima: '', log: path.join(TAREFAS, id + '.log'), exe: t.exe, args: t.args, cwd: t.cwd, entrada: t.entrada || null, env: t.env || null, ia: !!t.ia, depois: t.depois || null };
   tarefas.push(tf);
   if (tarefas.length > 200) tarefas.splice(0, tarefas.length - 200);
   proxima();
@@ -240,7 +246,7 @@ function rodarTarefa(t) {
   t.estado = 'rodando'; t.inicio = new Date().toISOString();
   const out = fs.createWriteStream(t.log, { flags: 'a' });
   out.write(`$ ${path.basename(t.exe)} ${t.args.map((a) => (/\s/.test(a) ? `"${a}"` : a)).join(' ')}\n(em ${t.cwd})\n\n`);
-  const usaShell = WIN && t.exe === CFG.claude;
+  const usaShell = WIN && t.ia; // claude.cmd / codex.cmd do npm só rodam pelo shell no Windows
   const a = usaShell ? t.args.map((x) => `"${x.replace(/"/g, '\\"')}"`) : t.args;
   let p;
   try { p = spawn(t.exe, a, { cwd: t.cwd, shell: usaShell, env: { ...process.env, FORCE_COLOR: '0', ...(t.env || {}) }, stdio: [t.entrada ? 'pipe' : 'ignore', 'pipe', 'pipe'] }); }
@@ -248,9 +254,9 @@ function rodarTarefa(t) {
   t.proc = p;
   if (t.entrada) { p.stdin.on('error', () => {}); p.stdin.end(t.entrada); }
   const dados = (b) => { out.write(b); const s = b.toString().replace(ANSI, '').split(/[\r\n]+/).map((x) => x.trim()).filter(Boolean); if (s.length) t.ultima = s.at(-1).slice(0, 200); };
-  if (t.claude) { // stream-json: o log mostra ao vivo o que o Claude faz; o JSON bruto fica ao lado (<id>.jsonl)
+  if (t.ia) { // JSON por linha: o log mostra ao vivo o que a IA faz; o JSON bruto fica ao lado (<id>.jsonl)
     const bruto = fs.createWriteStream(t.log.replace(/\.log$/, '.jsonl'));
-    t.leitor = criarLeitor();
+    t.leitor = criarLeitorMotor(MOTOR.id);
     const texto = (ls) => { if (ls.length) dados(Buffer.from(ls.join('\n') + '\n')); };
     p.stdout.on('data', (b) => { bruto.write(b); texto(t.leitor.ler(b.toString())); });
     p.stdout.on('end', () => { texto(t.leitor.fim()); bruto.end(); });
@@ -267,11 +273,11 @@ function rodarTarefa(t) {
     proxima();
   });
 }
-// comandos que o Claude não pôde rodar vão para o pendencias.md do lote (ou do canal), que o app mostra no lote
+// comandos que a IA não pôde rodar vão para o pendencias.md do lote (ou do canal), que o app mostra no lote
 function anotarNegadas(t, negadas) {
   try {
     const pasta = t.canal ? path.join(RAIZ, t.canal, ...(t.lote ? ['lotes', t.lote] : [])) : null;
-    const txt = textoNegadas(t.titulo, negadas);
+    const txt = textoNegadas(t.titulo, negadas, new Date(), MOTOR);
     if (!txt) return '';
     if (pasta && fs.existsSync(pasta)) fs.appendFileSync(path.join(pasta, 'pendencias.md'), txt);
     t.ultima = `permissão negada: ${negadas.length} comando(s) (veja pendencias.md)`;
@@ -307,17 +313,8 @@ function statusDoLote(ld) {
 }
 const tarefaNode = (o) => novaTarefa({ ...o, exe: process.execPath });
 
-// ---------- Claude Code em modo não interativo ----------
-const FERRAMENTAS_CLAUDE = ['Read', 'Write', 'Edit', 'Glob', 'Grep', 'Skill', 'TodoWrite',
-  ...['node', 'npm', 'npx', 'py', 'python', 'python3', 'ffmpeg', 'ffprobe', 'git', 'sh', 'bash', 'ls', 'mkdir', 'cp', 'mv', 'cat', 'find', 'cd', 'grep', 'head', 'tail', 'wc', 'echo', 'du', 'sed -n'].map((c) => `Bash(${c}:*)`)];
-const REGRAS_SEM_DONO = `
-
-Regras desta execução: você foi chamado pelo app Dark Shark (claude -p), sem ninguém acompanhando.
-- Não use AskUserQuestion. Quando precisar de uma decisão do usuário, siga a opção mais segura, anote a pergunta (e o que escolheu) em pendencias.md na pasta do lote (ou na pasta do canal, se não houver lote) e continue.
-- Se o Voice Studio estiver fechado (o narrar sai com código 4), anote em pendencias.md "abra o Voice Studio e clique em Produzir de novo" e pare.
-- Nunca envie nada para o YouTube ou qualquer rede, e não marque vídeo como postado: o envio é feito pelo usuário no app.
-- Cada chamada de Bash é um comando só, com caminho completo: sem ";", "&&", "|", laços "for" ou variáveis ("P=..."), que o app bloqueia. Não use PowerShell. Para ler, listar e procurar arquivos prefira Read, Glob e Grep.
-- No fim, rode "node <skill canal-producao>/tools/lote.mjs status <lote>" nos lotes que mexeu e escreva um resumo curto do que fez e do que ficou pendente.`;
+// ---------- IA em modo não interativo (Claude Code ou Codex, veja motor.mjs) ----------
+const REGRAS_SEM_DONO = regrasSemDono(MOTOR, SK);
 function pedidoClaude(b, canal) {
   const perfil = lerPerfil(canal), nome = perfil.nome;
   switch (b.tipo) {
@@ -359,16 +356,16 @@ const producoes = new Map(); // "<canal>/<lote>" → { canal, lote, videos: { id
 const FEITO = ['publicacao-ok', 'enviado-privado', 'agendado', 'postado'];
 const publicaProducao = (p) => ({ canal: p.canal, lote: p.lote, inicio: p.inicio, fim: p.fim, parado: !!p.parado, videos: Object.fromEntries(Object.entries(p.videos).map(([id, x]) => [id, { etapa: x.etapa, erro: x.erro }])) });
 const videoDoLote = async (ld, id) => { await statusDoLote(ld); return lerJSON(path.join(ld, 'serie.json'), { videos: [] }).videos.find((v) => v.id === id) || {}; };
-function tarefaClaude(o) {
+function tarefaClaude(o) { // a fila e o tipo seguem "claude" (o app e as tarefas antigas usam esse nome), seja qual for a IA
   // DARK_SHARK_SEM_ENVIO: lote.mjs e youtube.mjs recusam enviar, comentar e marcar postado (a regra não fica só no texto do pedido)
-  return novaTarefa({ ...o, fila: 'claude', tipo: 'claude', claude: true, exe: CFG.claude, env: { DARK_SHARK_SEM_ENVIO: '1' },
-    args: ['-p', '--output-format', 'stream-json', '--verbose', '--permission-mode', 'acceptEdits', '--allowedTools', ...FERRAMENTAS_CLAUDE], cwd: o.cwd });
+  return novaTarefa({ ...o, fila: 'claude', tipo: 'claude', ia: true, exe: MOTOR.exe, env: { DARK_SHARK_SEM_ENVIO: '1' },
+    args: argsMotor(MOTOR, CFG, pastasCodex({ raiz: RAIZ, skills: SK })), cwd: o.cwd });
 }
 const iniciando = new Set(); // lotes entre o clique em Produzir e o começo (o status roda no meio): evita duas produções
 async function produzir(canalNome, lote, so) {
   const c = pastaCanal(canalNome), ld = pastaLote(c, lote), chave = `${canalNome}/${lote}`;
   if (iniciando.has(chave) || (producoes.get(chave) && !producoes.get(chave).fim)) throw new Erro('Este lote já está em produção automática. Acompanhe em Tarefas.');
-  if (!temClaude) throw new Erro('A produção automática precisa do Claude Code instalado (comando "claude"). Veja Canais → Configuração.');
+  if (!temIA) throw new Erro('A produção automática precisa do Claude Code (comando "claude") ou do Codex (comando "codex") instalado. Veja Canais → Configuração.');
   iniciando.add(chave);
   try { await statusDoLote(ld); } finally { iniciando.delete(chave); }
   const vids = lerJSON(path.join(ld, 'serie.json'), { videos: [] }).videos.filter((v) => v.roteiroAprovado && !FEITO.includes(v.status) && (!so || so.includes(v.id)));
@@ -397,7 +394,7 @@ async function produzir(canalNome, lote, so) {
   };
   const montar = (id, v) => {
     if (p.videos[id].montou) return falhar(id, `a montagem terminou com o vídeo em "${v.status}" (veja o log da tarefa e o pendencias.md)`);
-    p.videos[id].montou = true; marcar(id, 'montando (Claude)');
+    p.videos[id].montou = true; marcar(id, `montando (${MOTOR.nome})`);
     tarefaClaude({ titulo: `Montar vídeo ${id} · ${nome} · lote ${lote}`, canal: canalNome, lote, ids: [id], cwd: c, entrada: pedidoClaude({ tipo: 'montar', lote, ids: id }, c) + REGRAS_SEM_DONO,
       depois: (t) => (t.estado === 'parado' ? (marcar(id, 'parado'), terminar()) : proximo(id)) });
   };
@@ -409,7 +406,7 @@ async function produzir(canalNome, lote, so) {
   };
   const publicar = (id) => {
     if (p.videos[id].publicou) return falhar(id, 'a publicação não ficou pronta (veja o log da tarefa)');
-    marcar(id, 'publicação (Claude)'); p.videos[id].publicou = true;
+    marcar(id, `publicação (${MOTOR.nome})`); p.videos[id].publicou = true;
     tarefaClaude({ titulo: `Publicação ${id} · ${nome} · lote ${lote}`, canal: canalNome, lote, ids: [id], cwd: c, entrada: pedidoClaude({ tipo: 'publicacao', lote, ids: id }, c) + REGRAS_SEM_DONO,
       depois: (t) => (t.estado === 'parado' ? (marcar(id, 'parado'), terminar()) : proximo(id)) });
   };
@@ -428,7 +425,7 @@ function pararProducao(canalNome, lote) {
 function estado() {
   const canais = canaisEm(RAIZ).filter((c) => c !== RAIZ);
   return {
-    raiz: RAIZ, hoje: hoje(), claude: temClaude, uploads: uploadsHoje(canais), moldes: Object.fromEntries(Object.entries(MOLDES).map(([k, v]) => [k, v.nome])),
+    raiz: RAIZ, hoje: hoje(), claude: temIA, ia: { id: MOTOR.id, nome: MOTOR.nome, programa: MOTOR.programa, achado: temIA, instalados: MOTOR.instalados }, uploads: uploadsHoje(canais), moldes: Object.fromEntries(Object.entries(MOLDES).map(([k, v]) => [k, v.nome])),
     canais: canais.map((c) => {
       const yt = lerJSON(path.join(c, '.youtube', 'canal.json'), null), diario = lerJSON(path.join(c, 'pesquisa', 'canal-diario.json'), null);
       let resumo = null; try { resumo = lerCanal(c); } catch {}
@@ -548,7 +545,7 @@ const rotas = {
     if (!Array.isArray(serie?.videos)) throw new Erro('Não consegui ler o serie.json deste lote agora: tente de novo em alguns segundos.', 409);
     const v = serie.videos.find((x) => x.id === b.id); if (!v) throw new Erro('Vídeo não encontrado', 404);
     const d = path.join(ld, `${v.id}-${v.slug}`), fp = path.join(d, 'publicacao', 'publicacao.json'), pub = lerJSON(fp, null);
-    if (!pub) throw new Erro('Este vídeo ainda não tem publicacao.json (peça ao Claude para preparar a publicação).');
+    if (!pub) throw new Erro(`Este vídeo ainda não tem publicacao.json (peça ao ${MOTOR.nome} para preparar a publicação).`);
     if (lerJSON(path.join(d, 'publicacao', 'youtube.json'), null)?.id) throw new Erro('Já está no YouTube: mude título, descrição e horário no YouTube Studio.');
     if (b.titulo != null) { pub.titulo = String(b.titulo).trim(); (pub.youtube ||= {}).titulo = pub.titulo; }
     if (b.descricao != null) (pub.youtube ||= {}).descricao = String(b.descricao).replace(/\r\n/g, '\n');
@@ -569,9 +566,9 @@ const rotas = {
 
   'POST /api/claude': (q, b) => {
     const c = pastaCanal(b.canal), pedido = pedidoClaude(b, c) + REGRAS_SEM_DONO;
-    if (b.soTexto || !temClaude) return { claude: false, pedido, pasta: c };
+    if (b.soTexto || !temIA) return { claude: false, pedido, pasta: c };
     const ld = b.lote ? pastaLote(c, b.lote) : null;
-    const NOMES = { 'novo-lote': 'Novo lote (roteiros)', continuar: 'Continuar produção', montar: 'Montar vídeo', publicacao: 'Preparar publicação', pesquisa: 'Pesquisar tendências', livre: 'Pedido ao Claude' };
+    const NOMES = { 'novo-lote': 'Novo lote (roteiros)', continuar: 'Continuar produção', montar: 'Montar vídeo', publicacao: 'Preparar publicação', pesquisa: 'Pesquisar tendências', livre: `Pedido ao ${MOTOR.nome}` };
     return publica(tarefaClaude({ titulo: `${NOMES[b.tipo]} · ${lerPerfil(c).nome}${b.lote ? ' · lote ' + b.lote : ''}`, canal: b.canal, lote: b.lote || null, cwd: c, entrada: pedido,
       depois: () => { if (ld) statusDoLote(ld); else for (const l of lotesDe(c).slice(0, 2)) statusDoLote(path.join(c, 'lotes', l.lote)); } }));
   },
@@ -628,7 +625,7 @@ servidor.on('error', (e) => {
 });
 servidor.listen(PORTA, '127.0.0.1', () => {
   const end = `http://127.0.0.1:${PORTA}`;
-  console.log(`Dark Shark em ${end}\nCanais: ${RAIZ}\nClaude Code: ${temClaude ? 'achado (os botões de roteiro/publicação rodam sozinhos)' : 'não achado no PATH (o app mostra o pedido para você colar no Claude)'}\nCtrl+C para fechar.`);
+  console.log(`Dark Shark em ${end}\nCanais: ${RAIZ}\nIA: ${temIA ? `${MOTOR.programa} (os botões de roteiro/publicação rodam sozinhos)` : 'nem o Claude Code nem o Codex achados no PATH (o app mostra o pedido para você colar na IA)'}\nCtrl+C para fechar.`);
   if (!opts.naoAbrir) abrirNoSistema(end);
 });
 const sair = () => { for (const t of tarefas) if (t.estado === 'rodando') pararTarefa(t); process.exit(0); };

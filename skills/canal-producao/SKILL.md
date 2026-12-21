@@ -61,7 +61,7 @@ O `status` é recalculado pelo disco: `ideia → roteiro → aguardando-voz → 
 
 ## Ferramenta (`tools/lote.mjs`)
 
-Ache a pasta desta skill (`~/.claude/skills/canal-producao`). Os comandos recebem o `serie.json` ou a pasta do lote:
+Ache a pasta desta skill (a pasta deste `SKILL.md`: `~/.claude/skills/canal-producao` no Claude Code, `~/.agents/skills/canal-producao` no Codex). Os comandos recebem o `serie.json` ou a pasta do lote:
 
 - `status <lote>`: recalcula o estado de cada vídeo pelos arquivos (voz real vs estimada, frames, MP4, QA, agendamento) e grava `status.md`.
 - `narrar <lote> [--ids 01,02] [--voz <id>] [--estilo "..."]`: gera a voz de cada vídeo que tem `work/narracao.txt` e ainda não tem voz, no Voice Studio deste PC (`voz/tools/voz.mjs`), em `audios/<id>.wav`, e já põe o `voice.wav` em cada projeto. Vídeos `video-animado`: chama o script de voz do modo. A voz vem do `canal.md` (`- Voz (Voice Studio): <id>`, `- Estilo da voz: ...`). `--ids` refaz. **Código 4 = Voice Studio fechado.**

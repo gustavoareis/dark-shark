@@ -26,9 +26,10 @@ MODELO_WHISPER = os.environ.get('WHISPER_MODELO', 'small')
 
 def voz_mjs():
     cands = [os.environ.get('FREE_VOICE_DIR')] if os.environ.get('FREE_VOICE_DIR') else []
-    cands += [SKILL.parent / 'voz',                              # skill voz, ao lado (repositório skills/ ou ~/.claude/skills/)
-              SKILL.parent / 'voz',                       # nome antigo da skill voz
-              Path.home() / '.claude' / 'skills' / 'voz']
+    cands += [SKILL.parent / 'voz',                              # skill voz, ao lado (repositório skills/, ~/.claude/skills/ ou ~/.agents/skills/)
+              SKILL.parent / 'free-voice',                       # nome antigo da skill voz
+              Path.home() / '.claude' / 'skills' / 'voz',        # Claude Code
+              Path.home() / '.agents' / 'skills' / 'voz']        # Codex
     for c in cands:
         f = Path(c) / 'tools' / 'voz.mjs'
         if f.exists():
