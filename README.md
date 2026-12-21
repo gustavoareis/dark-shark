@@ -2,6 +2,8 @@
 
 # Dark Shark
 
+[![Testes](https://github.com/gustavoareis/dark-shark/actions/workflows/testes.yml/badge.svg?branch=main)](https://github.com/gustavoareis/dark-shark/actions/workflows/testes.yml)
+
 Skills do Claude Code (e do Codex) para tocar canais dark no **YouTube** do começo ao fim, neste PC: pesquisar o nicho, escrever os roteiros, narrar no Voice Studio, montar os vídeos animados (Short vertical 1080x1920 ou vídeo longo 1920x1080, sempre com legenda), preparar título e capa, agendar no YouTube e medir o que funcionou.
 
 Você só faz duas coisas por lote: **aprova os roteiros** e **clica em Subir**. O resto roda sozinho pelo **Dark Shark**, um app local com botões.
