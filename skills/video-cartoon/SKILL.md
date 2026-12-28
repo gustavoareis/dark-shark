@@ -89,11 +89,11 @@ Faça tudo daqui em diante sem parar. Só pergunte se o timing não resolver.
 
 ### 4.0 Kit
 
-O kit vem dentro desta pasta da skill em `kit/` (trate como somente leitura). É tudo Node: sem Python, e nada é baixado além do Playwright.
+O `setup.mjs` monta o projeto com `engines/cartoon/` e `engines/comum/kit/` do repositório. Trate as duas pastas como somente leitura. Use `--somente-copiar` para preparar os arquivos sem baixar dependências ou fontes. Depois da montagem, o projeto contém os seguintes arquivos.
 
 - `web/`: `main.js` (motor: mundo toon, cards em canvas, pós de nanquim/cor/DOF, legendas), `paint.js` (texturas pintadas), `world.js` (cenários e peças de uma história), `story.js` (plano de planos de uma história), `toonbase.js` (biblioteca Pen, MIT) + `castx.js` (elenco: roupas, poses, rostos, objetos) → `toon.js`, `fx.js` (sprites 2D de efeito), `three.module.js` (r160, embutido), `charsheet.html`, `timing.js`.
-- `tools/`: `setup.mjs`, `timing.mjs`, `render.mjs`, `sheet.mjs`, `charsheet.mjs`, `build-toon.mjs`, `audio.mjs`, `mix.mjs`, `finish.mjs`.
-- `example/`: `script.txt` (narração do exemplo) e `stills.jpg`. O exemplo em si ("Um homem vendeu a Torre Eiffel", 15 frases) é o que está em `web/story.js`, `web/world.js` e `web/castx.js`: copie os padrões dele.
+- `tools/`: `timing.mjs`, `render.mjs`, `sheet.mjs`, `charsheet.mjs`, `build-toon.mjs`, `audio.mjs`, `mix.mjs`, `finish.mjs`.
+- No repositório, `engines/cartoon/example/`: `script.txt` (narração do exemplo) e `stills.jpg`. O exemplo em si ("Um homem vendeu a Torre Eiffel", 15 frases) é o que está em `web/story.js`, `web/world.js` e `web/castx.js`: copie os padrões dele.
 
 Ache a pasta da skill com `find / -name SKILL.md -path "*video-cartoon*" 2>/dev/null` e rode `node <skill>/kit/tools/setup.mjs ~/shorts/<slug>`. Ele copia `web/` e `tools/` para o projeto, cria `frames/ stills/ out/ work/`, confere ffmpeg e Node, instala o Playwright se faltar e garante que um Chromium headless roda.
 

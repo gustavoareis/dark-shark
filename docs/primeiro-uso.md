@@ -8,9 +8,11 @@ Faça uma vez, nesta ordem. No fim, a aba **Canais → Configuração deste PC**
 |---|---|---|
 | Node 20+ | rodar as skills e o app | `winget install OpenJS.NodeJS.LTS` |
 | ffmpeg | montar os MP4 e conferir áudio | `winget install Gyan.FFmpeg` |
-| Claude Code **ou** Codex | os botões do app que escrevem roteiro, montam cenas e preparam a publicação | Claude Code: `npm i -g @anthropic-ai/claude-code`, depois `claude` uma vez para entrar na conta. Codex: `npm i -g @openai/codex`, depois `codex` uma vez para entrar. Com os dois instalados o app usa o Claude Code; para trocar, veja "Claude Code ou Codex" no README |
+| Claude Code **ou** Codex | os botões do app que escrevem roteiro, montam cenas e preparam a publicação | Claude Code: `npm i -g @anthropic-ai/claude-code`, depois `claude` uma vez para entrar na conta. Codex: `npm i -g @openai/codex`, depois `codex` uma vez para entrar. Com os dois instalados o app usa o Claude Code; para trocar, veja "Escolha da IA" no README |
 | Voice Studio | a narração (roda neste PC, de graça) | https://voicestudio.sh/pt-BR/ |
-| Python 3.11 + Whisper (opcional) | obrigatório só para a skill `video-animado`; nos outros formatos deixa a legenda no tempo exato | `py skills\video-animado\comum\preparar.py` |
+| Python 3.11+ e Whisper (opcional) | obrigatório só para a skill `video-animado`; nos outros formatos deixa a legenda no tempo exato | `py skills\video-animado\comum\preparar.py` |
+
+Para os estilos da Lemo-Opuscar, instale também Git (com Git Bash no Windows) e FFmpeg 7+. Abra **Estilos** na Central para iniciar o download das prévias. O núcleo de renderização é preparado na primeira solicitação de um estilo. A narração usa o Voice Studio.
 
 Depois de instalar, **abra um terminal novo** (o PATH só atualiza nele).
 

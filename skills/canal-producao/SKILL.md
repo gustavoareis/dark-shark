@@ -47,9 +47,11 @@ lotes/<AAAA-MM-DD>/
 }
 ```
 
-**`molde`** = o tipo do gancho (1ª frase falada): `pergunta`, `numero` (número exato), `e-se`, `erro-comum` (a maioria erra), `segredo` (ninguém te conta), `contraste` (parece X, mas é Y), `historia` (história real), `afirmacao` (fato absurdo). Lista e exemplos em `tools/moldes.mjs`. O relatório da semana (skill `canal-painel`) compara os moldes pela retenção. Sem o campo, o molde é adivinhado pela frase.
+**`molde`** = o tipo do gancho (1ª frase falada): `pergunta`, `numero` (número exato), `e-se`, `erro-comum` (a maioria erra), `segredo` (ninguém te conta), `contraste` (parece X, mas é Y), `historia` (história real), `afirmacao` (fato absurdo). Lista e exemplos em `core/producao/moldes.mjs`. O relatório da semana (skill `canal-painel`) compara os moldes pela retenção. Sem o campo, o molde é adivinhado pela frase.
 
 **`roteiroAprovado`**: `true` quando o usuário aprovou o texto (na conversa ou no app). Só vídeos aprovados seguem para a narração.
+
+**Escolha de estilo da Central.** Quando o pedido indicar `estiloLemo`, mantenha esse campo em cada vídeo do `serie.json` com `"skill":"video-animado"` e `"modo":"estilos"`. Use o identificador recebido ou `auto` até o painel resolver a escolha pelo tema. Os guias de produção ficam em `engines/animado/<modo>/MODO.md`. Na etapa de montagem, siga o estilo escolhido, grave os comandos de renderização e preserve o roteiro aprovado.
 
 **Vídeos da skill `video-animado`** (desenhado, estilos de cinema, 3D, avatarzinho; inclusive vídeo longo 16:9): `"skill": "video-animado"`, `"modo": "desenhado|estilos|3d|avatarzinho"` e `"projeto"` = a pasta do projeto do modo (relativa ao lote ou absoluta; com `MASCOTE_PASTA` = pasta do canal ela fica em `desenhados/`, `estilos/`, `3d/` ou `reels/` do canal). O `narrar` e o `render` do lote chamam os scripts do próprio modo e copiam o final para `<id>-<slug>/out/<id>-<slug>.mp4`; daí em diante QA, publicação, calendário, envio e histórico são iguais. Opcionais: `"voz"` e `"estiloVoz"` (senão os do `canal.md`), `"formatos": "9:16,16:9"` (desenhado em mais de um formato). **Estilos de cinema** não têm um comando de render fixo: grave `"render": ["<comando 1>", "<comando 2>"]` (os do `estilos/MODO.md`, passo 4, rodados na pasta do projeto) e `"final": "<mp4, relativo ao projeto>"`; o mesmo par serve para qualquer modo fora do padrão.
 

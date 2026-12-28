@@ -28,7 +28,7 @@ $segredos = @('key.txt', 'client_secret.json')
 $velhas = @{ 'free-voice' = 'voz'; 'cartoon-short' = 'video-cartoon'; 'low-poly-short-generico' = 'video-low-poly'; 'low-poly-short-mago' = 'video-low-poly';
              'videos-animados' = 'video-animado'; 'pesquisa-tendencias' = 'canal-pesquisa'; 'publicacao' = 'canal-publicacao'; 'producao-em-serie' = 'canal-producao' }
 
-if (-not (Get-Command node -ErrorAction SilentlyContinue)) { Write-Host 'Instale o Node antes (winget install OpenJS.NodeJS.LTS) e rode de novo.' -ForegroundColor Red; exit 1 }
+if (-not (Get-Command node -ErrorAction SilentlyContinue) -or [int](node -p 'parseInt(process.versions.node)') -lt 20) { Write-Host 'Instale o Node 20+ antes (winget install OpenJS.NodeJS.LTS) e rode de novo.' -ForegroundColor Red; exit 1 }
 $skills = Get-ChildItem -LiteralPath $origem -Directory | Where-Object { Test-Path -LiteralPath (Join-Path $_.FullName 'SKILL.md') }
 
 function Guardar([string]$pasta, [string]$skillNova) {
@@ -51,7 +51,10 @@ foreach ($d in $destinos) {
     $item = Get-Item -LiteralPath $alvo -Force -ErrorAction SilentlyContinue
     if (EhLink $item) {
       if (@($item.Target) -contains $s.FullName) { Write-Host "  ok       $($s.Name)"; continue }
-      cmd /c rmdir "$alvo" | Out-Null   # tira só o link (aponta para outro lugar), não o conteúdo
+      # Um link antigo pode apontar para um repositório que já mudou de nome.
+      # Guarda só o link, preservando a pasta de destino.
+      New-Item -ItemType Directory -Force $backup | Out-Null
+      [System.IO.Directory]::Move($alvo, (Join-Path $backup $s.Name))
     } elseif ($item) {
       Guardar $alvo $s.Name
     }

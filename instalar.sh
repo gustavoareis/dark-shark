@@ -34,7 +34,7 @@ QUANDO="$(date +%Y-%m-%d_%H%M%S)"
 BACKUP="$HOME/.claude/skills-backup/$QUANDO"
 SEGREDOS=(key.txt client_secret.json)
 
-if ! command -v node >/dev/null 2>&1; then
+if ! command -v node >/dev/null 2>&1 || [ "$(node -p 'parseInt(process.versions.node)')" -lt 20 ]; then
   echo 'Instale o Node 20 ou mais novo antes (Mac: brew install node; Linux: o gerenciador de pacotes ou nodejs.org) e rode de novo.' >&2
   exit 1
 fi

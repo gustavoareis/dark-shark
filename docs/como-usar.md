@@ -8,6 +8,17 @@ Antes de narrar ou produzir, deixe o **Voice Studio aberto**.
 
 Abra pelo atalho da área de trabalho (ou `node $HOME\.claude\skills\canal-painel\tools\app.mjs`). Ela abre em `http://127.0.0.1:3901`. A janelinha do Node na barra de tarefas é o app: fechar essa janela fecha a Central.
 
+### Estilos de vídeo
+
+1. Abra **Estilos**. A primeira visita baixa os cartazes da Lemo-Opuscar. A busca aceita nomes em português e inglês, como *quadro branco* e *whiteboard*.
+2. Clique numa prévia para ampliá-la. **Baixar arquivos** guarda o material de referência no computador. O filtro **Baixados** mostra os estilos que já têm os arquivos locais. Fontes extras, imagens próprias e dependências específicas podem ser necessárias.
+3. Clique em **Usar no novo lote**, selecione o canal e as ideias e confirme. Se preferir, abra **Produção → Novo lote** e escolha o estilo no formulário. A opção padrão preserva os formatos da pauta e do canal.
+4. Em **Roteiros para revisar**, ajuste o estilo de um vídeo antes da aprovação. Em **Produzir**, o painel baixa o que faltar para montar as cenas. Mantenha o Voice Studio aberto para a narração.
+
+**Escolher pelo tema** usa palavras do título, do identificador do vídeo e do nicho. Por exemplo, um vídeo sobre fronteiras recebe o estilo Mapa 3D. Sem uma correspondência, a escolha é Quadro branco. O painel apresenta 99 estilos porque a pasta `_template` da biblioteca é um molde para autores.
+
+Para fazer um primeiro teste, selecione **Quadro branco**, crie um lote de um vídeo e escreva no pedido extra “Short de 30 segundos explicando como funciona o GPS”. Revise o roteiro antes de produzir. O envio ao YouTube é manual.
+
 ### 1. Ideias
 - Escreva um tema do nicho e clique em **Caçar**: aparecem os vídeos do período, ordenados por **outlier** (views ÷ inscritos do canal; 5x ou mais = o tema puxou, não o tamanho do canal).
 - **Pôr na pauta** num vídeo que inspira: escreva um título seu com o mesmo padrão (nunca copie o da referência).
@@ -43,7 +54,7 @@ O Claude monta um vídeo por vez, e o render do anterior roda junto. A faixa azu
 - **Painel**: views, tempo de exibição, inscritos e receita estimada por canal, com o gráfico diário e os **moldes de gancho que seguram** (retenção nos primeiros ~3 s). Clique em **Atualizar números** no canal para buscar os dados novos.
 - **Canais → Relatório da semana**: grava `pesquisa/<data>-semana.md` com o que repetir no próximo lote. O próximo **+ Novo lote** já lê esse relatório.
 
-## Pelo chat do Claude Code
+## Pelo chat do Claude Code ou Codex
 
 Exemplos do que pedir (o Claude escolhe a skill certa):
 

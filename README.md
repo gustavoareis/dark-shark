@@ -1,55 +1,59 @@
-<p align="center"><img src="skills/canal-painel/app/logo.png" alt="Dark Shark" width="280"></p>
+<p align="center"><img src="app/frontend/logo.png" alt="Dark Shark" width="280"></p>
 
 # Dark Shark
 
 [![Testes](https://github.com/gustavoareis/dark-shark/actions/workflows/testes.yml/badge.svg?branch=main)](https://github.com/gustavoareis/dark-shark/actions/workflows/testes.yml)
 
-Skills do Claude Code (e do Codex) para tocar canais dark no **YouTube** do começo ao fim, neste PC: pesquisar o nicho, escrever os roteiros, narrar no Voice Studio, montar os vídeos animados (Short vertical 1080x1920 ou vídeo longo 1920x1080, sempre com legenda), preparar título e capa, agendar no YouTube e medir o que funcionou.
+O Dark Shark é um app local para produzir vídeos e administrar canais do YouTube com Claude Code ou Codex. Você escolhe as ideias, revisa os roteiros e decide quando enviar. O app coordena a narração pelo Voice Studio, a animação, as legendas, a capa e o calendário.
 
-Você só faz duas coisas por lote: **aprova os roteiros** e **clica em Subir**. O resto roda sozinho pelo **Dark Shark**, um app local com botões.
+[Primeiro uso](docs/primeiro-uso.md) · [Operação diária](docs/como-usar.md) · [Solução de problemas](docs/problemas.md) · [Guia do código](docs/desenvolvimento.md)
 
-## Começar
+## Como começar
 
-1. Instale o Node 20+, o ffmpeg, o [Voice Studio](https://voicestudio.sh/pt-BR/) e o [Claude Code](https://docs.claude.com/pt/docs/claude-code) ou o [Codex](https://developers.openai.com/codex) (detalhes em [docs/primeiro-uso.md](docs/primeiro-uso.md)).
-2. Na pasta do repositório, rode o instalador:
+Instale Node.js 20 ou mais recente, FFmpeg, [Voice Studio](https://voicestudio.sh/pt-BR/) e [Claude Code](https://docs.claude.com/pt/docs/claude-code) ou [Codex](https://developers.openai.com/codex). Na raiz do repositório, execute o instalador do seu sistema.
 
-   ```powershell
-   powershell -ExecutionPolicy Bypass -File .\instalar.ps1
-   ```
-
-   No Mac ou no Linux: `bash instalar.sh`.
-
-   Ele liga as skills ao Claude Code (`~/.claude/skills`) e ao Codex (`~/.agents/skills`) **com links** (o que está no repositório é sempre o que a IA usa; não precisa copiar de novo), instala o Playwright uma vez, cria o atalho **Dark Shark** na área de trabalho e mostra o que ainda falta configurar.
-3. Abra a Central pelo atalho e siga a aba **Canais → Configuração deste PC** até ficar tudo verde. O passo a passo das chaves do Google está em [docs/primeiro-uso.md](docs/primeiro-uso.md).
-
-### Claude Code ou Codex
-
-As skills são as mesmas para os dois: no chat, peça do mesmo jeito em qualquer um. Os botões da Central que escrevem roteiro, montam cenas e preparam a publicação chamam a IA sozinhos: o Claude Code (`claude -p`) se estiver instalado, senão o Codex (`codex exec`). Para escolher, ponha em `~/canais/.painel/config.json`:
-
-```json
-{ "motor": "codex", "modelo": "gpt-6-astra" }
-```
-
-`motor` aceita `"claude"`, `"codex"` ou `"auto"` (o padrão); `modelo` é opcional. Pelo app, o Codex roda numa sandbox que escreve só na pasta dos canais, nas skills e nas pastas dos vídeos (`~/.video-skills`, `~/Documents/Mascote`), com rede para o Voice Studio e a pesquisa. Se algum passo falhar por permissão de escrita, `"codexSandbox": "livre"` tira a sandbox (fica igual ao Claude pelo app). Nos dois casos o envio ao YouTube continua travado: só você sobe, pelo botão **Subir**. Mais opções em [motor.mjs](skills/canal-painel/tools/motor.mjs).
-
-## O dia a dia
-
-```
-Ideias ──→ + Novo lote ──→ Revisar roteiros ──→ Produzir ──────────────────→ Fila de upload ──→ Painel
-(caçar      (o Claude       (você lê, edita      (sozinho, vídeo a vídeo:      (você confere e    (views, retenção,
- outliers)   escreve)        e aprova)            voz, cenas, render, título,   clica em Subir)    receita, o que
-                                                  capa e calendário)                               repetir)
-```
-
-O passo a passo, pelo app ou pelo chat, está em [docs/como-usar.md](docs/como-usar.md). Se algo falhar, veja [docs/problemas.md](docs/problemas.md) ou rode o verificador:
+**Windows (PowerShell)**
 
 ```powershell
-node $HOME\.claude\skills\canal-painel\tools\verificar.mjs
+powershell -ExecutionPolicy Bypass -File .\instalar.ps1
 ```
 
-## As skills
+**macOS e Linux**
 
-Todas ficam em [`skills/`](skills/). O prefixo diz a área: `canal-` cuida do canal, `video-` monta vídeo.
+```bash
+bash instalar.sh
+```
+
+O instalador cria links para as skills, configura o Playwright e cria o atalho **Dark Shark**. Mantenha a pasta do repositório no lugar. Se mudar de pasta, rode o instalador novamente.
+
+Abra o atalho ou execute `npm start`. Em **Canais → Configuração deste PC**, confira os requisitos e siga o [guia de configuração do Google](docs/primeiro-uso.md). Para fazer o diagnóstico pelo terminal, use `npm run verificar`.
+
+## Estilos de vídeo
+
+Abra a aba **Estilos** para explorar as 99 opções da Lemo-Opuscar. Escolha uma prévia e clique em **Usar no novo lote**, ou use **Escolher pelo tema** para variar o estilo entre os vídeos. Também dá para trocar o estilo ao revisar cada roteiro.
+
+As prévias e os arquivos de produção ficam fora do repositório. Veja [como baixar e usar os estilos](docs/como-usar.md#estilos-de-vídeo).
+
+## Como produzir um lote
+
+1. Em **Ideias**, pesquise o nicho e escolha os temas.
+2. Crie um **Novo lote** e revise os roteiros gerados.
+3. Aprove os roteiros e clique em **Produzir**. A Central monta os vídeos, verifica os MP4 e prepara a publicação.
+4. Confira a fila e clique em **Subir** para enviar ao YouTube. Acompanhe os resultados no **Painel**.
+
+## Escolha da IA
+
+Por padrão, a Central usa o Claude Code quando disponível e o Codex como segunda opção. Para escolher o Codex, inclua o campo `motor` em `~/canais/.painel/config.json`.
+
+```json
+{ "motor": "codex" }
+```
+
+Os valores aceitos são `auto`, `claude` e `codex`. O campo `modelo` é opcional. Consulte as [opções de execução](docs/desenvolvimento.md#execução-da-ia) para personalizar os comandos e as permissões.
+
+## Skills
+
+As oito skills também podem ser usadas no chat. Cada link abre o guia da respectiva ferramenta.
 
 | Skill | O que faz |
 |---|---|
@@ -62,29 +66,7 @@ Todas ficam em [`skills/`](skills/). O prefixo diz a área: `canal-` cuida do ca
 | [video-cartoon](skills/video-cartoon/SKILL.md) | Cartoon 2D com contorno de nanquim num mundo 3D colorido, bom para histórias reais curiosas. |
 | [video-animado](skills/video-animado/SKILL.md) | 4 modos em código: avatarzinho (mascote que fala), desenhado (papel recortado, caderno, pixel...), 3D (diálogo com ajudante) e estilos de cinema (quadro branco, giz, aquarela...), em Short ou vídeo longo 16:9 com capítulos. |
 
-Dá para usar qualquer skill sozinha no chat ("faz um vídeo low-poly sobre X"); a `canal-producao` junta tudo num lote e a Central dá os botões.
-
-## Estrutura do repositório
-
-```
-instalar.ps1           liga as skills ao Claude Code e ao Codex (links), Playwright, atalho e verificação (Windows)
-instalar.sh            o mesmo para Mac e Linux
-test/                  testes automáticos (npm test); rodam no GitHub a cada push
-docs/                  primeiro uso, como usar, problemas
-skills/
-  canal-painel/        SKILL.md + tools/ (app, verificar, semana, atalho, dados) + app/ (interface da Central)
-  canal-pesquisa/      SKILL.md + tools/ (yt.mjs, ganchos.mjs) + key.txt (sua chave, fora do git)
-  canal-producao/      SKILL.md + tools/ (lote.mjs, moldes.mjs)
-  canal-publicacao/    SKILL.md + tools/ (youtube.mjs, capa.mjs, validar.mjs) + client_secret.json (fora do git)
-  voz/                 SKILL.md + tools/voz.mjs
-  video-low-poly/      SKILL.md + kit/ (motor web/ + tools/) + personas/ + universo.md
-  video-cartoon/       SKILL.md + kit/ (motor web/ + tools/)
-  video-animado/       SKILL.md + comum/ + avatarzinho/ + desenhado/ + 3d/ + estilos/ + licencas/
-```
-
-Cada pasta com `SKILL.md` é uma skill: o `SKILL.md` é o guia que a IA (Claude Code ou Codex) segue; `tools/`, `kit/` e `scripts/` são o código que ele roda. Chaves, cliente OAuth e tokens nunca vão para o git (veja o `.gitignore`).
-
-## Onde ficam os seus dados (fora do repositório)
+## Arquivos locais
 
 | Pasta | O que tem |
 |---|---|
@@ -92,12 +74,19 @@ Cada pasta com `SKILL.md` é uma skill: o `SKILL.md` é o guia que a IA (Claude 
 | `~/canais/.painel/` | configuração e logs das tarefas da Central |
 | `~/canais/node_modules/` | o Playwright, um só para todos os vídeos |
 | `~/.video-skills/` | Python com o Whisper e o que a `video-animado` instala |
-| `~/.claude/skills/` | links para `skills/` deste repositório (criados pelo `instalar.ps1` ou `instalar.sh`) |
+| `~/.claude/skills/` e `~/.agents/skills/` | links para `skills/` deste repositório (criados pelo `instalar.ps1` ou `instalar.sh`) |
 
-## Testes
+## Organização do projeto
 
-```bash
-npm test
-```
+| Pasta | Conteúdo |
+|---|---|
+| [app](app/) | Interface e servidor da Central |
+| [core](core/) | Regras de produção, calendário, verificação de vídeo e arquivos |
+| [engines](engines/) | Motores de animação e kits de vídeo |
+| [integrations](integrations/) | YouTube, Voice Studio e Lemo-Opuscar |
+| [skills](skills/) | Guias e comandos para Claude Code e Codex |
+| [scripts](scripts/) e [tests](tests/) | Ferramentas do repositório e testes |
 
-Testam o calendário (horários, frequência e fuso), o status dos vídeos, a gravação do `serie.json` com render e Claude mexendo ao mesmo tempo, a trava de envio, o QA do MP4 (precisa do ffmpeg), a conta da cota do Google e o app (API, limite de envios, log do Claude). Não precisam de chave do Google, Voice Studio, Claude nem Codex: usam pastas temporárias e um `claude` e um `codex` falsos. O GitHub roda os mesmos testes a cada push (`.github/workflows/testes.yml`).
+## Desenvolvimento
+
+Na raiz, rode `npm run check` para verificar a sintaxe e `npm test` para executar os testes. O [guia do código](docs/desenvolvimento.md) explica como localizar cada módulo e testar os kits sem usar contas reais.

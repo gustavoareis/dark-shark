@@ -11,7 +11,7 @@ description: Faz shorts verticais low-poly em pt-BR no formato tutorial absurdo 
 
 Saída: 1080x1920, 30 fps, exatamente a duração da narração. A voz do usuário nunca é alterada. Música e SFX são sintetizados pelo kit.
 
-Provado com o exemplo "A geladeira que fala francês" (41 s, 19 planos, `kit/example/`).
+Provado com o exemplo "A geladeira que fala francês" (41 s, 19 planos, `engines/low-poly/example/`).
 
 ## Regras
 
@@ -99,12 +99,12 @@ Faça tudo daqui em diante sem parar. Só pergunte se o timing não resolver.
 
 ### 4.0 Kit
 
-O kit está nesta pasta em `kit/` (trate como somente leitura):
+O `setup.mjs` monta o projeto com `engines/low-poly/` e `engines/comum/kit/` do repositório. Trate as duas pastas como somente leitura. Use `--somente-copiar` para preparar os arquivos sem baixar dependências ou fontes. Depois da montagem, o projeto contém os seguintes arquivos.
 
 - `web/`: `main.js` (renderizador three.js, ambientes `ENVS`, loop de frame), `lowpoly.js` (personagem, rostos, bichos, objetos, cenários), `overlay.js` (toda a camada 2D), `anim.js` (easings, câmera, `w('palavra')`), `three.module.js` (r160, MIT), `index.html`.
-- `tools/`: `setup.mjs`, `timing.mjs`, `render.mjs`, `sheet.mjs`, `audio.mjs`, `mix.mjs`, `finish.mjs`.
-- `example/`: `script.txt`, `timing.js`, `story.js` (19 planos comentados — o melhor manual da API).
-- `../personas/<nome>/`: personas prontas de canal (`universo.md` + `example/` com `story.js`, `script.txt` e `stills.jpg`).
+- `tools/`: `timing.mjs`, `render.mjs`, `sheet.mjs`, `audio.mjs`, `mix.mjs`, `finish.mjs`.
+- No repositório, `engines/low-poly/example/`: `script.txt`, `timing.js`, `story.js` (19 planos comentados — o melhor manual da API).
+- Na skill, `personas/<nome>/`: personas prontas de canal (`universo.md` + `example/` com `story.js`, `script.txt` e `stills.jpg`).
 
 Ache a pasta da skill (a que contém este `SKILL.md`; se não souber, `find / -name SKILL.md -path "*video-low-poly*" 2>/dev/null`) e rode `node <skill>/kit/tools/setup.mjs <pastaDoProjeto> [--persona mago]` (ex.: `~/shorts/<slug>`). Ele copia `web/` e `tools/`, coloca o exemplo em `web/story.js`, cria `frames/ stills/ out/ work/`, baixa a fonte Poppins (OFL) do repositório google/fonts para `web/fonts/` e instala Playwright + Chromium se faltar (`--no-fonts` pula a fonte; aí cai no Segoe UI/Arial).
 

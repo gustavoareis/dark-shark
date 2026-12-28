@@ -88,7 +88,7 @@ Como ler os números:
 
 ### 1. Objetivo
 
-Se o canal já tem `historico.md` com vídeos postados, comece por ele: leia o relatório da semana mais recente (`pesquisa/*-semana.md`, skill `canal-painel`; se tiver mais de 10 dias, rode `semana.mjs <canal>` antes, que atualiza `meus` e as métricas do YouTube Analytics de uma vez). Use os resultados do próprio canal como o dado mais forte da pesquisa, acima dos números de outros canais: **a retenção em ~3 s por molde de gancho** diz que tipo de abertura segura (repita o molde, troque o tema); views engajadas/dia e formato dizem o que o algoritmo empurrou. Na pauta, o gancho de cada ideia deve usar os moldes que seguram (lista em `canal-producao/tools/moldes.mjs`).
+Se o canal já tem `historico.md` com vídeos postados, comece por ele: leia o relatório da semana mais recente (`pesquisa/*-semana.md`, skill `canal-painel`; se tiver mais de 10 dias, rode `semana.mjs <canal>` antes, que atualiza `meus` e as métricas do YouTube Analytics de uma vez). Use os resultados do próprio canal como o dado mais forte da pesquisa, acima dos números de outros canais: **a retenção em ~3 s por molde de gancho** diz que tipo de abertura segura (repita o molde, troque o tema); views engajadas/dia e formato dizem o que o algoritmo empurrou. Na pauta, o gancho de cada ideia deve usar os moldes que seguram (lista em `core/producao/moldes.mjs`).
 
 Pergunte (AskUserQuestion, se não estiver claro) o que o usuário quer agora:
 - **Escolher um nicho** (canal novo, ainda sem tema): vá para 2.

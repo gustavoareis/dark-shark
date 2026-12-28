@@ -1,6 +1,6 @@
 ---
 name: video-animado
-description: Vídeos animados feitos em código, narrados no Voice Studio deste PC, em 4 modos - AVATARZINHO (um mascote desenhado que fala, pisca e gesticula com a voz), DESENHADO (papel recortado, caderno, nanquim, riso, pixel, isométrico, quadro de matemática), 3D (diálogo low-poly entre uma pessoa e um ajudante com holograma) e ESTILOS DE CINEMA (100 estilos da Lemo-Opuscar - quadro branco, giz, aquarela, pixel RPG, anime anos 80, keynote, holograma, mapa de metrô...). Shorts verticais 1080x1920 nos 4 modos e VÍDEO LONGO horizontal 1920x1080 (16:9, de 1 a 15 min) nos estilos de cinema e no desenhado. Use quando pedirem vídeo animado, avatarzinho/mascote que fala, vídeo desenhado, vídeo 3D, vídeo estilo quadro branco/aquarela/anime/pixel/giz, "quais estilos tem", vídeo longo animado para YouTube, explicativo 16:9, ou um vídeo a partir de um vídeo de referência.
+description: Vídeos animados feitos em código, narrados no Voice Studio deste PC, em 4 modos - AVATARZINHO (um mascote desenhado que fala, pisca e gesticula com a voz), DESENHADO (papel recortado, caderno, nanquim, riso, pixel, isométrico, quadro de matemática), 3D (diálogo low-poly entre uma pessoa e um ajudante com holograma) e ESTILOS DE CINEMA (99 estilos da Lemo-Opuscar - quadro branco, giz, aquarela, pixel RPG, anime anos 80, keynote, holograma, mapa de metrô...). Shorts verticais 1080x1920 nos 4 modos e VÍDEO LONGO horizontal 1920x1080 (16:9, de 1 a 15 min) nos estilos de cinema e no desenhado. Use quando pedirem vídeo animado, avatarzinho/mascote que fala, vídeo desenhado, vídeo 3D, vídeo estilo quadro branco/aquarela/anime/pixel/giz, "quais estilos tem", vídeo longo animado para YouTube, explicativo 16:9, ou um vídeo a partir de um vídeo de referência.
 ---
 
 # Vídeos animados (4 modos, short 9:16 e vídeo longo 16:9)
@@ -14,7 +14,7 @@ Tudo é desenhado e animado em código e renderizado neste PC: sem IA de vídeo,
 | **Avatarzinho** | um mascote desenhado (pixel art ou cartoon) que fala com a voz, pisca, muda de expressão e de pose; título palavra a palavra e cartões (número, lista, chat, janela, fluxo) | 9:16 | `avatarzinho/MODO.md` |
 | **Desenhado** | papel recortado, caderno, rabisco de nanquim, riso, pixel, isométrico, quadro de matemática; uma cena por frase, o mascote ou um boneco como herói | 9:16 (e 16:9 pelo `--formats`) | `desenhado/MODO.md` |
 | **3D** | diálogo curto entre uma pessoa em bonequinho e um ajudante que projeta um holograma, em 6 cenários low-poly | 9:16 | `3d/MODO.md` |
-| **Estilos de cinema** | 100 estilos (15 recomendados) da biblioteca Lemo-Opuscar | 9:16 **e 16:9 longo** | `estilos/MODO.md` |
+| **Estilos de cinema** | 99 estilos (15 recomendados) da biblioteca Lemo-Opuscar | 9:16 **e 16:9 longo** | `estilos/MODO.md` |
 
 **Vídeo longo (16:9):** use os **estilos de cinema**: a biblioteca nasceu em 1920x1080 (o padrão dela é um filme de 30 a 60 s), e aqui vai até ~15 min, dividido em capítulos. O **desenhado** também exporta 16:9 (`export.mjs --formats 16:9`), bom para explicativos curtos ou a versão horizontal de um short. Avatarzinho e 3D são só verticais.
 
@@ -32,17 +32,10 @@ Tudo é desenhado e animado em código e renderizado neste PC: sem IA de vídeo,
 
 ## Onde fica cada coisa
 
-- `SKILL` = a pasta desta skill (onde está este arquivo). Rode os scripts por ela. Não grave nada dentro dela.
+- Neste guia, `SKILL` é o caminho absoluto de `engines/animado` na raiz do Dark Shark. Se você abriu este arquivo por um link, resolva o caminho real do `SKILL.md` primeiro e suba até a raiz do repositório. Todos os caminhos de modo abaixo são relativos a `engines/animado`.
+- Os modos [avatarzinho](../../engines/animado/avatarzinho/MODO.md), [desenhado](../../engines/animado/desenhado/MODO.md), [3D](../../engines/animado/3d/MODO.md) e [estilos](../../engines/animado/estilos/MODO.md) têm guias próprios. O diretório `comum/` contém as ferramentas de voz e preparação. Os avisos de licença ficam em [licencas](licencas/).
+- O Animate e os exemplos grandes são carregados sob demanda por `scripts/recursos.mjs`. O instalador da Lemo-Opuscar fica em `integrations/lemo-opuscar/setup.sh`.
 
-  ```
-  SKILL.md          este guia (escolha do modo, voz, regras)
-  comum/            scripts de todos os modos: preparar, chaves, voz (listar/usar), vozlocal (Voice Studio + Whisper), transcrever
-  avatarzinho/      MODO.md, scripts/ (mascote, montar, render...), molde/, exemplo/ (reel e mascote de teste), referencias/
-  desenhado/        MODO.md, scripts/, molde/, herois/, exemplos/, animate/ (motor de animação, MIT)
-  3d/               MODO.md, scripts/, motor/ (cenários e personagem), exemplo/
-  estilos/          MODO.md, voz.py, setup.sh (baixa a biblioteca Lemo-Opuscar)
-  licencas/         licenças dos projetos de origem
-  ```
 - **Pasta de trabalho** = `MASCOTE_PASTA`, padrão `~/Documents/Mascote` (Windows: `Documentos\Mascote`). Lá ficam `mascote/` (o avatarzinho), `marca/` (logo e cores), `reels/`, `desenhados/`, `3d/`, `estilos/` e `prontos/` (os MP4 finais).
   - **Para um canal**, use a pasta do canal: `MASCOTE_PASTA=~/canais/<canal>` na frente de cada comando (PowerShell: `$env:MASCOTE_PASTA="$HOME\canais\<canal>"`). Assim cada canal tem o seu mascote, as suas cores e a voz do seu `canal.md`.
 - Ferramentas e ambiente Python: `~/.video-skills/` (escondido): `venv` (com o Whisper local), `desenhado/node_modules` (Playwright), `3d/` (motor 3D), `logos/` (cache) e `.env` (só chaves de imagem do avatarzinho).
@@ -111,4 +104,4 @@ Serve para estudar o gancho, o ritmo e a estrutura e escrever um roteiro **origi
 
 ## Créditos
 
-Modo desenhado baseado em `animate` (cth9191, MIT), modo 3D baseado em `lowpoly-reel` (Stochos, MIT) e estilos de cinema da `Lemo-Opuscar` (LemoLab, MIT). Licenças em `SKILL/licencas/`.
+Modo desenhado baseado em `animate` (cth9191, MIT), modo 3D baseado em `lowpoly-reel` (Stochos, MIT) e estilos de cinema da `Lemo-Opuscar` (LemoLab, MIT). Licenças em `skills/video-animado/licencas/`.

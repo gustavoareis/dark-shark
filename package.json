@@ -5,6 +5,10 @@
   "description": "Skills do Claude Code e do Codex e app local para canais dark no YouTube",
   "engines": { "node": ">=20" },
   "scripts": {
-    "test": "node --test test/*.test.mjs"
+    "start": "node app/backend/app.mjs",
+    "verificar": "node app/backend/verificar.mjs",
+    "recursos": "node scripts/recursos.mjs",
+    "check": "node scripts/check.mjs",
+    "test": "node --test tests/*.test.mjs"
   }
 }

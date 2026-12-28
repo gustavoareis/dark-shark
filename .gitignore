@@ -1,5 +1,4 @@
 # Segredos: nunca versionar chaves de API
-key.txt
 *key.txt
 *.key
 .env
@@ -12,5 +11,16 @@ client_secret*.json
 # Áudios de teste soltos na raiz
 /*.wav
 
-# Cache do Python
+# Dependências e caches locais
+node_modules/
+.venv/
 __pycache__/
+*.py[cod]
+coverage/
+
+# Saídas temporárias
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+/engines/cartoon/web/toon.js
